@@ -71,7 +71,7 @@ ldap = ["python-ldap==3.4.5"]  # optional for LDAP authentication, requires libl
 [dependency-groups]
 dev = [
     "isort",
-    "ruff",
+    "ruff==0.17.0",
     "towncrier",
     "pre-commit",
     "tox",
