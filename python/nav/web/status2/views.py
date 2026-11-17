@@ -15,10 +15,10 @@
 #
 """NAV status app views"""
 
-import base64
 import datetime
+import json
 import logging
-import pickle
+from typing import Optional
 
 from django.shortcuts import render
 from django.views.generic import View
@@ -29,6 +29,7 @@ from nav.maintengine import check_devices_on_maintenance
 from nav.event2 import EventFactory
 from nav.models.event import AlertHistory
 from nav.models.manage import Netbox, NetboxEntity, Module
+from nav.models.profiles import Account
 from nav.models.msgmaint import MaintenanceTask, MaintenanceComponent
 from nav.models.fields import INFINITY
 from nav.web.auth.utils import get_account, set_account
@@ -42,27 +43,13 @@ device_event = EventFactory('ipdevpoll', 'eventEngine', 'deviceState')
 class StatusView(View):
     """Generic Status view"""
 
-    def get_status_preferences(self):
-        """Gets the status preferences for the user on the request"""
+    def get_saved_status_form(self):
+        """Returns a status panel form populated with the saved status preferences
+        of the account on the request, or an unbound form with default values if
+        there are no saved preferences.
+        """
         account = get_account(self.request)
-        preferences = account.preferences.get(account.PREFERENCE_KEY_STATUS)
-        if preferences:
-            try:
-                if preferences.startswith("b'") and preferences.endswith("'"):
-                    # Status filter was incorrectly saved as a string representation of
-                    # bytes without being decoded ("b'1234", instead of "1234")
-                    preferences = preferences[2:-1]
-                    account.preferences[account.PREFERENCE_KEY_STATUS] = preferences
-                    account.save()
-                data = base64.b64decode(preferences)
-                set_account(self.request, account, cycle_session_id=False)
-                return pickle.loads(data)
-            except Exception:  # noqa: BLE001 - maybe an old, none-base64 pickle
-                _logger.exception(
-                    "Ignoring potential legacy status preferences for user %s",
-                    account.login,
-                )
-                return self.set_default_parameters({})
+        return forms.StatusPanelForm(load_status_preferences(account))
 
     @staticmethod
     def set_default_parameters(parameters):
@@ -94,7 +81,7 @@ class StatusView(View):
             self.set_default_parameters(parameters)
             form = forms.StatusPanelForm(parameters)
         else:
-            form = forms.StatusPanelForm(self.get_status_preferences())
+            form = self.get_saved_status_form()
 
         return render(
             request,
@@ -114,13 +101,39 @@ def save_status_preferences(request):
     form = forms.StatusPanelForm(request.POST)
     if form.is_valid():
         account = get_account(request)
-        datastring = base64.b64encode(pickle.dumps(form.cleaned_data)).decode()
-        account.preferences[account.PREFERENCE_KEY_STATUS] = datastring
+        account.preferences[account.PREFERENCE_KEY_STATUS] = json.dumps(
+            form.cleaned_data
+        )
         account.save()
         set_account(request, account, cycle_session_id=False)
         return HttpResponse()
     else:
         return HttpResponse('Form was not valid', status=400)
+
+
+def load_status_preferences(account: Account) -> Optional[dict]:
+    """Returns the saved status preferences of an account, or None if it has no
+    saved preferences in the expected JSON format.
+
+    Older NAV versions saved these preferences as base64-encoded pickles. Those
+    are ignored, never unpickled: Anything stored in account preferences must be
+    treated as untrusted input, and unpickling it could execute arbitrary code.
+    """
+    stored = account.preferences.get(account.PREFERENCE_KEY_STATUS)
+    if not stored:
+        return None
+    try:
+        preferences = json.loads(stored)
+    except (ValueError, RecursionError):
+        preferences = None
+    if not isinstance(preferences, dict):
+        _logger.info(
+            "Ignoring saved status preferences in an unknown or legacy format for "
+            "user %s",
+            account.login,
+        )
+        return None
+    return preferences
 
 
 def get_alerts_from_request(request, event_type_filter=None):
