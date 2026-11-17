@@ -1,3 +1,4 @@
+import pytest
 from django.test import Client, RequestFactory
 from django.urls import reverse
 from django.utils.encoding import smart_str
@@ -130,3 +131,51 @@ def test_should_render_about_logging_modal(client):
 
     assert response.status_code == 200
     assert 'id="about-audit-logging"' in smart_str(response.content)
+
+
+class TestSetAccountPreference:
+    def test_when_request_is_get_then_it_should_reject_it_and_leave_preferences_unchanged(  # noqa: E501
+        self, db, client, admin_account
+    ):
+        preferences_before = dict(admin_account.preferences)
+
+        response = client.get(
+            reverse("set-account-preference"),
+            {
+                Account.PREFERENCE_KEY_STATUS: "attacker-controlled",
+                Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY: "compact",
+            },
+        )
+
+        assert response.status_code == 405
+        admin_account.refresh_from_db()
+        assert admin_account.preferences == preferences_before
+
+    @pytest.mark.parametrize("density", ["compact", "normal"])
+    def test_when_posting_an_allowed_preference_then_it_should_save_it(
+        self, db, client, admin_account, density
+    ):
+        response = client.post(
+            reverse("set-account-preference"),
+            {Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY: density},
+        )
+
+        assert response.status_code == 200
+        admin_account.refresh_from_db()
+        key = Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY
+        assert admin_account.preferences[key] == density
+
+    def test_when_posting_without_csrf_token_then_it_should_reject_it(
+        self, db, client, admin_account
+    ):
+        preferences_before = dict(admin_account.preferences)
+        client.handler.enforce_csrf_checks = True
+
+        response = client.post(
+            reverse("set-account-preference"),
+            {Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY: "compact"},
+        )
+
+        assert response.status_code == 403
+        admin_account.refresh_from_db()
+        assert admin_account.preferences == preferences_before

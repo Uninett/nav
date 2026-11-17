@@ -169,14 +169,14 @@ require([
             $navletsContainer.addClass('compact');
             preferenceData[NAV.preference_keys.widget_display_density] = 'compact';
             $('.widgets-layout-toggler').toggleClass('hide');
-            $.get(NAV.urls.set_account_preference, preferenceData);
+            $.post(NAV.urls.set_account_preference, preferenceData);
         });
         $('#widgets-layout-normal').on('click', function (event) {
             $navletsContainer.find('> .row').removeClass('collapse');
             $navletsContainer.removeClass('compact');
             preferenceData[NAV.preference_keys.widget_display_density] = 'normal';
             $('.widgets-layout-toggler').toggleClass('hide');
-            $.get(NAV.urls.set_account_preference, preferenceData);
+            $.post(NAV.urls.set_account_preference, preferenceData);
         });
     }
 

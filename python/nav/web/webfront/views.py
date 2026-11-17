@@ -539,10 +539,11 @@ def save_links(request):
     return HttpResponseRedirect(reverse('webfront-preferences'))
 
 
+@require_POST
 def set_account_preference(request):
-    """Set account preference using url attributes"""
+    """Sets account preferences from POST data"""
     account = get_account(request)
-    account.preferences.update(request.GET.dict())
+    account.preferences.update(request.POST.dict())
     account.save()
     return HttpResponse()
 
