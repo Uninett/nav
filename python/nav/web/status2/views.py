@@ -20,6 +20,7 @@ import json
 import logging
 from typing import Optional
 
+from django.forms import MultipleChoiceField
 from django.shortcuts import render
 from django.views.generic import View
 from django.http import HttpResponse, Http404
@@ -47,9 +48,34 @@ class StatusView(View):
         """Returns a status panel form populated with the saved status preferences
         of the account on the request, or an unbound form with default values if
         there are no saved preferences.
+
+        Saved choices that no longer exist (e.g. an organization that has since
+        been deleted) are dropped individually. Any other saved value that no longer
+        validates costs only its own field, or falls back to its default.
         """
         account = get_account(self.request)
-        return forms.StatusPanelForm(load_status_preferences(account))
+        preferences = load_status_preferences(account)
+        if preferences is None:
+            return forms.StatusPanelForm()
+
+        form = forms.StatusPanelForm(preferences)
+        if form.is_valid():
+            return form
+
+        _logger.info(
+            "Saved status preferences for user %s have invalid values in %s",
+            account.login,
+            sorted(form.errors),
+        )
+        pruned_form = forms.StatusPanelForm(
+            drop_unavailable_choices(preferences, form.fields)
+        )
+        if pruned_form.is_valid():
+            return pruned_form
+
+        valid_preferences = dict(pruned_form.cleaned_data)
+        self.set_default_parameters(valid_preferences)
+        return forms.StatusPanelForm(valid_preferences)
 
     @staticmethod
     def set_default_parameters(parameters):
@@ -134,6 +160,21 @@ def load_status_preferences(account: Account) -> Optional[dict]:
         )
         return None
     return preferences
+
+
+def drop_unavailable_choices(preferences: dict, fields) -> dict:
+    """Returns a copy of saved status preferences without the choices that their
+    multiple-choice fields no longer offer, such as a deleted organization.
+
+    Choices are compared as strings, just like the fields themselves validate them.
+    """
+    pruned = dict(preferences)
+    for name, field in fields.items():
+        value = pruned.get(name)
+        if isinstance(field, MultipleChoiceField) and isinstance(value, list):
+            choices = (str(choice) for choice in value)
+            pruned[name] = [choice for choice in choices if field.valid_value(choice)]
+    return pruned
 
 
 def get_alerts_from_request(request, event_type_filter=None):

@@ -11,6 +11,7 @@ from django.forms import BooleanField, MultipleChoiceField
 from django.urls import reverse
 from django.utils.encoding import smart_str
 
+from nav.web.status2 import STATELESS_THRESHOLD
 from nav.web.status2.forms import StatusPanelForm
 
 
@@ -90,6 +91,95 @@ def test_when_saving_every_status_filter_field_then_status_page_should_restore_t
     restored = response.context["form"]
     assert restored.is_valid(), restored.errors
     assert restored.cleaned_data == expected.cleaned_data
+
+
+def test_when_a_saved_status_filter_value_no_longer_exists_then_status_page_should_drop_only_that_value(  # noqa: E501
+    db, client, admin_account
+):
+    preferences = {
+        "alert_type": ["linkDegraded"],
+        "organization": ["no-such-organization"],
+        "stateless_threshold": 48,
+    }
+    save_status_preferences(admin_account, json.dumps(preferences))
+
+    response = client.get(reverse("status2-index"))
+
+    form = response.context["form"]
+    assert form.is_valid()
+    assert form.cleaned_data["alert_type"] == ["linkDegraded"]
+    assert form.cleaned_data["organization"] == []
+    assert form.cleaned_data["stateless_threshold"] == 48
+
+
+def test_when_saved_filters_mix_existing_and_missing_choices_then_status_page_should_keep_the_existing_ones(  # noqa: E501
+    db, client, admin_account
+):
+    existing = make_status_form_data_with_every_field_set()
+    multiple_choice_fields = [
+        name for name, value in existing.items() if isinstance(value, list)
+    ]
+    preferences = {
+        **existing,
+        **{
+            name: existing[name] + ["no-such-choice"] for name in multiple_choice_fields
+        },
+    }
+    save_status_preferences(admin_account, json.dumps(preferences))
+
+    response = client.get(reverse("status2-index"))
+
+    form = response.context["form"]
+    assert form.is_valid(), form.errors
+    for name in multiple_choice_fields:
+        assert form.cleaned_data[name] == [str(existing[name][0])], name
+    assert form.cleaned_data["stateless_threshold"] == 48
+
+
+def test_when_a_saved_multiple_choice_filter_is_not_a_list_then_status_page_should_drop_only_that_field(  # noqa: E501
+    db, client, admin_account
+):
+    preferences = {
+        "organization": 42,
+        "alert_type": ["linkDegraded"],
+        "stateless_threshold": 48,
+    }
+    save_status_preferences(admin_account, json.dumps(preferences))
+
+    response = client.get(reverse("status2-index"))
+
+    form = response.context["form"]
+    assert form.is_valid()
+    assert form.cleaned_data["organization"] == []
+    assert form.cleaned_data["alert_type"] == ["linkDegraded"]
+    assert form.cleaned_data["stateless_threshold"] == 48
+
+
+def test_when_a_saved_choice_only_matches_before_string_conversion_then_status_page_should_drop_only_that_choice(  # noqa: E501
+    db, client, admin_account
+):
+    preferences = {"severity": [True, 2], "stateless_threshold": 48}
+    save_status_preferences(admin_account, json.dumps(preferences))
+
+    response = client.get(reverse("status2-index"))
+
+    form = response.context["form"]
+    assert form.is_valid()
+    assert form.cleaned_data["severity"] == ["2"]
+
+
+def test_when_saved_stateless_threshold_is_invalid_then_status_page_should_use_the_default_threshold(  # noqa: E501
+    db, client, admin_account
+):
+    preferences = {"alert_type": ["linkDegraded"], "stateless_threshold": "many"}
+    save_status_preferences(admin_account, json.dumps(preferences))
+
+    response = client.get(reverse("status2-index"))
+
+    form = response.context["form"]
+    assert form.is_valid()
+    assert form.cleaned_data["alert_type"] == ["linkDegraded"]
+    assert form.cleaned_data["stateless_threshold"] == STATELESS_THRESHOLD
 
 
 def save_status_preferences(account, stored_value):
