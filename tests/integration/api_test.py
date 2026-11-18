@@ -202,6 +202,19 @@ def test_update_group_on_org(db, api_client, token):
     assert response.status_code == 200
 
 
+def test_when_preferences_are_sent_then_account_update_should_leave_them_unchanged(  # noqa: E501
+    db, api_client, token
+):
+    endpoint = 'account'
+    create_token_endpoint(token, endpoint)
+    preferences_before = dict(Account.objects.get(pk=1).preferences)
+    data = {"preferences": {Account.PREFERENCE_KEY_STATUS: "planted"}}
+    response = update(api_client, endpoint, 1, data)
+
+    assert response.status_code == 200
+    assert Account.objects.get(pk=1).preferences == preferences_before
+
+
 # Netbox specific tests
 
 
