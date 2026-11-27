@@ -1,0 +1,189 @@
+:diataxis: reference
+:audience: user
+
+==============
+Device History
+==============
+
+.. index::
+   single: Device History
+   single: module; deleting
+   single: error event; registering
+   single: inactive device
+
+*Device History* is a web tool that shows the alert history of your devices,
+such as when they went down, were restarted, or had modules replaced. It also
+lets you register errors on devices yourself, and delete modules that have
+been permanently removed.
+
+The tool is found in the toolbox, or at ``/devicehistory/`` on your NAV
+server. It has three tabs: :ref:`devicehistory-history`,
+:ref:`devicehistory-register-error` and :ref:`devicehistory-delete-module`.
+
+
+Who can use it
+==============
+
+By default, only members of the *NAV Administrators* group have access to
+Device History. A NAV administrator can give other groups access by granting
+them the ``web_access`` privilege to ``^/devicehistory``, using the *User and
+API Administration* tool.
+
+
+.. _devicehistory-history:
+
+Device History
+==============
+
+The :guilabel:`Device History` tab shows the alerts NAV has recorded for the
+devices you select.
+
+You can also go directly to the history of a single :term:`IP device`, room or
+location from *IP Device Info*, the room and location pages, the *Status*
+page, the room and location status dashboard widgets, and the details of an
+alert.
+
+Search
+------
+
+The :guilabel:`Search` field finds the components whose history you can view.
+Results are listed as you type, in one list per kind of component:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 30 50
+
+   * - Component
+     - Matched by
+     - History shown
+   * - Location
+     - ID or alias
+     - All IP devices in the location, and in the locations below it.
+   * - Room
+     - ID or alias
+     - All IP devices in the room.
+   * - IP Device
+     - Sysname, or the serial number of the device or any of its parts
+     - The IP device, including alerts about its modules and other parts.
+   * - Device Group
+     - ID
+     - All IP devices in the device group.
+   * - Module
+     - Name or serial number
+     - The IP device the :term:`module` is installed in.
+   * - Inactive Device
+     - Serial number
+     - The :term:`device` with that serial number, including the alerts from
+       when it was installed in an IP device. An inactive device is one that
+       NAV knows the serial number of, such as a removed module, but which is
+       not currently part of any IP device.
+
+:guilabel:`View ... history` shows the history of the selected components,
+and :guilabel:`Select all` selects every component in a list.
+
+Filters
+-------
+
+From date, To date
+  The period to show, from the start of *From date* to the start of *To
+  date*. An alert is shown if any part of it falls within the period. By
+  default, *From date* is seven days ago and *To date* is tomorrow, so the
+  period includes today.
+
+Type
+  The alerts to show: All alerts of one event type (e.g. *All
+  moduleState*), or a single alert type (e.g. *moduleDown*). See
+  :doc:`/reference/alerttypes`.
+
+Group by
+  *Location*, *Room*, *Netbox*, *Device serial* or *Date*. The default is
+  *Netbox*. The history of an inactive device is grouped by *Device serial* at
+  first.
+
+The filters are also shown above the results, where :guilabel:`Filter`
+updates the results, and :guilabel:`New search` returns to the search.
+
+Results
+-------
+
+The results have one table per group, with these columns:
+
+Netbox
+  The IP device the alert concerns, linked to *IP Device Info*.
+
+Serial
+  The serial number of the part the alert concerns, such as a module or power
+  supply, if any.
+
+Start time, End time
+  When the alert started and ended. *Unresolved* means that it has not ended
+  yet, and *None* that the alert has no duration, such as a restart.
+
+Event type, Alert type
+  The event type and alert type of the alert. See :doc:`/reference/alerttypes`.
+
+Message
+  The short alert message, linked to the alert's *Event details* page. Hover
+  over the envelope icon to see the full message.
+
+
+.. _devicehistory-register-error:
+
+Register Error Event
+====================
+
+The :guilabel:`Register Error Event` tab adds an error to the history of IP
+devices or modules. It is meant for problems NAV cannot detect by itself, such
+as recurring malfunctions.
+
+Error comment
+  A description of the error. The error is registered with the current time,
+  so if it happened at another time, say so in the comment. If the comment is
+  empty, NAV lists the selected components and asks you to
+  :guilabel:`Confirm`. You can still add a comment before you confirm.
+
+Search
+  Finds components as on the :ref:`devicehistory-history` tab. Errors can only
+  be registered on IP devices and modules. Inactive devices are also listed,
+  but are ignored if selected. :guilabel:`Add ... error event` registers the
+  error on the selected components.
+
+Each registered error becomes a ``deviceError`` alert, whose message names
+the user who registered it, and whose full message includes the comment.
+Like other alerts, it is shown in Device History, and users can subscribe to
+it in their alert profiles.
+
+
+.. _devicehistory-delete-module:
+
+Delete Module
+=============
+
+NAV cannot tell a module that is temporarily down from one that has been
+permanently removed from its chassis or stack, so a removed module is
+reported as down until you delete it.
+
+The :guilabel:`Delete Module` tab lists all modules that are currently down,
+with their IP device (*Sysname*), *Name*, *Description*, *Down since* and
+*Downtime*. :guilabel:`Remove modules` deletes the selected modules, after
+asking for confirmation. Deleting a module:
+
+* removes it from NAV's database. This cannot be undone.
+* resolves its ``moduleDown`` alert.
+* adds a ``deviceDeletedModule`` alert to the history of its IP device.
+* keeps its history. If the module has a serial number, you can still find
+  its history by searching for it as an inactive device.
+
+If the module is put back into an IP device, NAV adds it as a new module the
+next time it collects the device's inventory. If it has a serial number, NAV
+adds a ``deviceNewModule`` alert, and its earlier history is shown with it
+again.
+
+Modules can also be deleted from the *Status* page.
+
+
+See also
+========
+
+- :doc:`/reference/alerttypes` lists the event and alert types shown in
+  Device History.
