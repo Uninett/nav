@@ -1,13 +1,12 @@
 /*
  * Spike only: lets the "graphlib" URL parameter of the page choose which
- * library draws the Graphite graphs, so Rickshaw, uPlot and Chart.js can be
+ * library draws the Graphite graphs, so Rickshaw and Chart.js can be
  * compared on real pages. Remove this module after the spike.
  *
  * - no graphlib parameter: Rickshaw, as before
- * - ?graphlib=uplot or ?graphlib=chartjs: that library only
- * - ?graphlib=rickshaw&graphlib=chartjs: those libraries side by side, in
- *   that order
- * - ?graphlib=all: all three side by side
+ * - ?graphlib=chartjs: Chart.js only
+ * - ?graphlib=rickshaw&graphlib=chartjs: both side by side, in that order
+ * - ?graphlib=all: both side by side
  *
  * The sensor graphs draw Rickshaw with their own code, so they use
  * drawCompactGraphs instead of drawGraph.
@@ -19,7 +18,6 @@ define(function (require) {
 
     const LIBRARIES = {
         rickshaw: {name: 'Rickshaw', className: 'rickshaw-container', Graph: RickshawGraph},
-        uplot: {name: 'uPlot', className: 'nav-graph-container', Graph: require('plugins/timeseries_graph_uplot')},
         chartjs: {name: 'Chart.js', className: 'nav-graph-container', Graph: require('plugins/timeseries_graph_chartjs')},
     };
 

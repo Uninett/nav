@@ -11,7 +11,7 @@ Test-koden ligger i greina `spike/rickshaw-replacement`. En URL-parameter slår 
 | ingen | Rickshaw |
 | `?graphlib=chartjs` | Chart.js |
 | `?graphlib=rickshaw&graphlib=chartjs` | Rickshaw og Chart.js ved siden av hverandre |
-| `?graphlib=all` | Rickshaw, uPlot og Chart.js ved siden av hverandre |
+| `?graphlib=all` | Det samme som over |
 
 På sider med en `#`-del står parameteren foran: `/search/room/100/?graphlib=chartjs#!sensors`.
 
@@ -62,13 +62,13 @@ NB: Det er bare et utvalg av sider som bruker disse dataene, se "Testsider".
 
 ## Gjennomføring
 
-- Åpne siden med `?graphlib=rickshaw&graphlib=chartjs`. `?graphlib=all` viser alle tre.
+- Åpne siden med `?graphlib=rickshaw&graphlib=chartjs` eller den kortere `?graphlib=all`.
 - Vurder å sammenligne med prod hos de du intervjuer.
 - Hold musen over grafen for å se verdiene.
 - Klikk på en serie i forklaringen for å skjule eller vise den, og hold musen over den for å framheve serien.
 - Dra over en graf for å zoome inn, og dobbeltklikk for å zoome ut igjen.
 - Hold inne Shift og dra for å flytte en zoomet graf sidelengs.
-- Gjør nettleservinduet smalere og bredere for å se hvordan grafene tilpasser seg. Det er ikke lagt til noen stacking av selve grafene, så det blir jo fort fullt med alle tre grafene på siden.
+- Gjør nettleservinduet smalere og bredere for å se hvordan grafene tilpasser seg. Det er ikke lagt til noen stacking av selve grafene, så det blir fort fullt med to grafer ved siden av hverandre.
 
 ## Brukertest grafer
 

@@ -22,8 +22,7 @@ define(function (require) {
     require('chartjs-adapter-moment');  // Lets the time scale use moment
     require('chartjs-plugin-zoom');     // Registers the zoom plugin
 
-    // The legend is drawn inside the canvas, so this is taller than the
-    // uPlot graph to give the plot itself about the same height
+    // The legend is drawn inside the canvas, so this height includes it
     const HEIGHT = 250;
     const COMPACT_HEIGHT = 150;
 

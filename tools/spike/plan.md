@@ -16,14 +16,14 @@ Rickshaw is an unmaintained chart library on top of D3 v3. A spike on the branch
 
 ## The spike branch
 
-`spike/rickshaw-replacement` draws every Graphite graph with Rickshaw, uPlot or Chart.js, chosen with a URL parameter on the page:
+`spike/rickshaw-replacement` draws every Graphite graph with Rickshaw, Chart.js or both, chosen with a URL parameter on the page:
 
 - no parameter: Rickshaw, as today
 - `?graphlib=chartjs`: Chart.js only
 - `?graphlib=rickshaw&graphlib=chartjs`: both, side by side
-- `?graphlib=all`: all three
+- `?graphlib=all`: both, side by side
 
-The switch (`src/plugins/graphlib_switch.js`) and uPlot are spike-only. The branch is discarded after Phase 2 is merged.
+The switch (`src/plugins/graphlib_switch.js`) is spike-only. uPlot was removed from the branch after Chart.js was chosen. The branch is discarded after Phase 2 is merged.
 
 Paths below are relative to `python/nav/web/` unless they start with `tools/`, `package.json` or `changelog.d/`.
 
@@ -40,9 +40,9 @@ Paths below are relative to `python/nav/web/` unless they start with `tools/`, `
 | Styles | `sass/nav/_timeseries_graph.scss` and its `@import "nav/timeseries_graph";` in `sass/nav.scss` |
 | Backend, optional | `subtitle` in `python/nav/metrics/graphs.py`, and the VLAN title, subtitle and `valueformat='integer'` in `Vlan.get_graph_url` in `python/nav/models/manage.py` |
 
-Leave behind: the uPlot library, its CSS (`sass/libs/uplot.css`) and its lines in `nav.scss`, `require_config.js` and `package.json`; `timeseries_graph_uplot.js`; `graphlib_switch.js` and its changes in `graphfetcher.js` and `sensor_controller.js`; and `tools/spike/`.
+Leave behind: `graphlib_switch.js` and its changes in `graphfetcher.js` and `sensor_controller.js`; and `tools/spike/`.
 
-Two templates were changed from two columns to one, to fit three libraries side by side: the activity graphs in `templates/ipdevinfo/port-details.html` and the DHCP graphs in `templates/info/vlan/vlandetails.html`. With one library, decide again by looking at the pages.
+Two templates were changed from two columns to one, to fit the libraries side by side: the activity graphs in `templates/ipdevinfo/port-details.html` and the DHCP graphs in `templates/info/vlan/vlandetails.html`. With one library, decide again by looking at the pages.
 
 ### How to bring it over
 
@@ -53,7 +53,7 @@ git switch -c feature/replace-rickshaw-3967 master
 git cherry-pick 3739a238ea   # Rename rickshaw-utils to graph-utils
 ```
 
-Then take the final version of each file from the spike branch, and edit the shared files (`package.json`, `require_config.js`, `nav.scss`) by hand to leave uPlot out:
+Then take the final version of each file from the spike branch. Compare the shared files (`package.json`, `require_config.js`, `nav.scss`) with `master` first, in case `master` has changed them since:
 
 ```sh
 git checkout spike/rickshaw-replacement -- <path> ...
