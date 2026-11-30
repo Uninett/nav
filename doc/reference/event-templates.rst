@@ -6,6 +6,10 @@ Event Templates are introduced to be able to display more detailed information
 about a specific event. This template is included in the status details and on
 the event details page.
 
+Event templates only affect how alerts are shown in the web interface. To
+change the text of alert notifications sent by email, SMS or Slack, see
+:doc:`alert-message-templates`.
+
 
 Creating a template
 ===================
