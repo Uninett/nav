@@ -62,6 +62,10 @@ Other contributors and previous maintainers
   Active from 2017, until he left Uninett in 2019. An experienced Python
   developer who, among other things, rewrote the ipdevpoll multiprocess mode.
 
+* Andreas Dobloug <adobloug at gmail.com>
+  Works at the University of Oslo. Contributed fixes to NAV's database
+  connection handling, moving legacy code onto Django's connections.
+
 * Paulo Pamplona <paulo at nordu.net>
   Works at SUNET. Contributed a bugfix to strip null-bytes from bytestrings being
   made safe for PostgreSQL.
