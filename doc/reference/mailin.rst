@@ -62,7 +62,8 @@ Each plugin will define its own set of event and alert types for its
 domain. The example plugins come with their own alert message templates in the
 :file:`/usr/local/nav/etc/alertmsg/` directory, but if you write your own
 plugins with your own event and alert types, you will need to write your own
-alert message templates in this directory as well.
+alert message templates in this directory as well. See
+:doc:`alert-message-templates` for details on how to write them.
 
 Here's an example for the ``whatsup`` plugin, which defines the ``whatsup``
 event type. Each event it generates contains the ``subject`` and ``body``
