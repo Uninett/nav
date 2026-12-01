@@ -19,12 +19,14 @@ define(function (require) {
     const Chart = require('chartjs');
     const URI = require('libs/urijs/URI');
     const GraphUtils = require('graph-utils');
+    const moment = require('moment');
     require('chartjs-adapter-moment');  // Lets the time scale use moment
     require('chartjs-plugin-zoom');     // Registers the zoom plugin
 
     // The legend is drawn inside the canvas, so this height includes it
     const HEIGHT = 250;
     const COMPACT_HEIGHT = 150;
+    const DAY = 24 * 60 * 60 * 1000;
 
 
     function createDataset(series, index) {
@@ -61,6 +63,28 @@ define(function (require) {
     }
 
 
+    /**
+     * Formats a label on the time axis. When the graph shows more than a
+     * day and the ticks are less than a day apart, the date goes under the
+     * time, so that each label says which day it belongs to. Called with the
+     * time scale as "this", so that the visible range follows the zoom.
+     */
+    function formatTimeTick(value, index, ticks) {
+        const time = moment(value);
+        const step = ticks.length > 1 ? ticks[1].value - ticks[0].value : 0;
+        if (step >= 28 * DAY) {
+            return time.format('MMM YYYY');
+        }
+        if (step >= DAY) {
+            return time.format('D MMM');
+        }
+        if (this.max - this.min <= 1.5 * DAY) {
+            return time.format('HH:mm');
+        }
+        return [time.format('HH:mm'), time.format('D MMM')];
+    }
+
+
     /** Gives the canvas a text alternative for screen readers */
     function labelCanvas(canvas, title, unit, datasets) {
         const names = datasets.map(d => d.label).join(', ');
@@ -86,6 +110,11 @@ define(function (require) {
         const wrapper = document.createElement('div');
         wrapper.style.position = 'relative';
         wrapper.style.height = `${compact ? COMPACT_HEIGHT : HEIGHT}px`;
+        // Fills the container without making it wider. Without this, a graph
+        // in a table cell keeps the cell as wide as the canvas, so the graph
+        // never shrinks when the window gets narrower.
+        wrapper.style.width = '0';
+        wrapper.style.minWidth = '100%';
         const canvas = document.createElement('canvas');
         wrapper.appendChild(canvas);
         container.appendChild(wrapper);
@@ -100,17 +129,13 @@ define(function (require) {
                 scales: {
                     x: {
                         type: 'time',
-                        time: {
-                            tooltipFormat: 'YYYY-MM-DD HH:mm',
-                            displayFormats: {
-                                minute: 'HH:mm',
-                                hour: 'HH:mm',
-                                day: 'D MMM',
-                                month: 'MMM YYYY',
-                            },
+                        time: {tooltipFormat: 'YYYY-MM-DD HH:mm'},
+                        ticks: {
+                            callback: formatTimeTick,
+                            maxRotation: 0,
+                            // Leaves room between the labels, which can touch in narrow graphs
+                            autoSkipPadding: 20,
                         },
-                        // Leaves room between the labels, which can touch in narrow graphs
-                        ticks: {maxRotation: 0, autoSkipPadding: 20},
                     },
                     y: {
                         stacked: true,
