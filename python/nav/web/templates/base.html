@@ -39,6 +39,9 @@
     {% endif %}
     <script src="{{ STATIC_URL }}js/libs/require-2.0.4.min.js" data-main='src/main'></script>
     <script>
+      // Must run before any require() call: registers the jQuery loaded above as the
+      // AMD 'jquery' module, so RequireJS never fetches a second copy (#4187).
+      define('jquery', [], function () { return jQuery; });
       require.config({ urlArgs: 'bust={{ nav_version }}' });
     </script>
     {% block base_header_additional_head %}
