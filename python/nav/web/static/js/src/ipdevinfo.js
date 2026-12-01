@@ -5,8 +5,7 @@ require([
     "plugins/d3_sparkline",
     "plugins/graphfetcher_controller",
     "jquery",
-    "jquery-ui",
-    "plugins/rickshaw_graph"
+    "jquery-ui"
 ], function (TableUtil, TabNavigation, JUIHelpers, d3Sparkline) {
 
     var mainTabsSelector = '#ipdevinfotabs';

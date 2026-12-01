@@ -5,7 +5,6 @@
   <style>
    .info-tables { max-width: 500px; }
   </style>
-  <link rel="stylesheet" href="/static/css/nav/local_rickshaw.css"/>
 {% endblock %}
 
 
@@ -201,7 +200,7 @@
     {# Right column #}
     <div class="large-6 column">
       <div class="prefixgraph graphitegraph" data-url="{{ prefix.get_graph_url }}">
-        <div class="rickshaw-container"></div>
+        <div class="nav-graph-container"></div>
       </div>
     </div>
 
@@ -212,7 +211,7 @@
         <div class="large-6 column">
           {% for graph in dhcp_graph_urls %}
             <div class="dhcpgraph graphitegraph" data-url="{{ graph }}">
-              <div class="rickshaw-container"></div>
+              <div class="nav-graph-container"></div>
             </div>
           {% endfor %}
         </div>
