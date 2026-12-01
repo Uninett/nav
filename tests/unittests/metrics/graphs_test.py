@@ -3,6 +3,8 @@ import pytest
 
 from nav.metrics.graphs import extract_series_name, translate_serieslist_to_regex
 from nav.metrics.graphs import get_sensor_meta
+from nav.metrics.graphs import Graph
+from nav.metrics.graphs import merge_subtitle_into_title
 from nav.models.manage import Sensor
 
 
@@ -51,3 +53,30 @@ def test_translate_serieslist_to_regex(series, matches, nonmatches):
 
     for string in nonmatches:
         assert not pattern.match(string), "%s matches %s" % (string, series)
+
+
+def test_given_subtitle_when_creating_graph_then_it_should_be_a_url_argument():
+    graph = Graph(title='VLAN 1', subtitle='Total IPv4 addresses')
+    assert graph.args['subtitle'] == 'Total IPv4 addresses'
+
+
+def test_given_no_subtitle_when_creating_graph_then_it_should_not_be_a_url_argument():
+    graph = Graph(title='VLAN 1')
+    assert 'subtitle' not in graph.args
+
+
+def test_given_title_and_subtitle_when_merging_then_title_should_hold_both():
+    url = merge_subtitle_into_title(
+        '/graphite/render/?target=a.b&target=c.d&title=VLAN+1&subtitle=Total+IPv4'
+    )
+    assert url == '/graphite/render/?target=a.b&target=c.d&title=VLAN+1+-+Total+IPv4'
+
+
+def test_given_only_subtitle_when_merging_then_it_should_be_the_title():
+    url = merge_subtitle_into_title('/graphite/render/?target=a.b&subtitle=VLAN+5')
+    assert url == '/graphite/render/?target=a.b&title=VLAN+5'
+
+
+def test_given_no_subtitle_when_merging_then_url_should_be_unchanged():
+    url = '/graphite/render/?target=a.b&title=Uptime'
+    assert merge_subtitle_into_title(url) == url
