@@ -1555,7 +1555,13 @@ class Prefix(models.Model):
         metrics = [ip_count, mac_count]
         if IPy.IP(self.net_address).version() == 4:
             metrics.append(ip_range)
-        return get_simple_graph_url(metrics, title=str(self), format='json')
+        return get_simple_graph_url(
+            metrics,
+            title=self.net_address,
+            subtitle="VLAN {}".format(self.vlan) if self.vlan else None,
+            valueformat='integer',
+            format='json',
+        )
 
     def get_absolute_url(self):
         return reverse('prefix-details', args=[self.pk])
@@ -1662,9 +1668,9 @@ class Vlan(models.Model):
                 )
             return get_simple_graph_url(
                 series,
-                title="Total IPv{} addresses on vlan {} - stacked".format(
-                    family, str(self)
-                ),
+                title="VLAN {}".format(str(self)),
+                subtitle="Total IPv{} addresses - stacked".format(family),
+                valueformat='integer',
                 format='json',
             )
 

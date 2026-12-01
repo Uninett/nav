@@ -59,6 +59,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.generic.base import TemplateView
 from django_htmx.http import trigger_client_event
 
+from nav.metrics.graphs import merge_subtitle_into_title
 from nav.models.profiles import AccountNavlet, AccountDashboard
 from nav.models.manage import Sensor
 from nav.web.auth.sudo import get_sudoer
@@ -541,6 +542,8 @@ def add_user_navlet_graph(request):
         url = request.POST.get('url')
         target = request.POST.get('target')
         if url:
+            # The widget is a Graphite image, which cannot show a subtitle
+            url = merge_subtitle_into_title(url)
             account = get_account(request)
             add_navlet(
                 account,

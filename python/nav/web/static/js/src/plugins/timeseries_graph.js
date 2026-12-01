@@ -142,12 +142,16 @@ define(function (require) {
                         min: minValue === 'auto' ? undefined : 0,
                         grace: '5%',
                         title: {display: Boolean(unit) && !compact, text: unit},
-                        ticks: {callback: GraphUtils.formatKMGT},
+                        ticks: {
+                            callback: GraphUtils.formatKMGT,
+                            // Whole numbers get no ticks between them, such as 0.5
+                            precision: valueFormat === 'integer' ? 0 : undefined,
+                        },
                     },
                 },
                 plugins: {
                     title: {display: Boolean(title), text: title, font: {size: 16}},
-                    subtitle: {display: Boolean(subtitle), text: subtitle},
+                    subtitle: {display: Boolean(subtitle), text: subtitle, font: {size: 14}},
                     legend: {
                         display: !compact,
                         position: 'bottom',
