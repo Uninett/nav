@@ -39,4 +39,95 @@ define([
         });
 
     });
+
+    describe("parseSeriesMeta", function () {
+        it("should return the name and no metadata when there is none", function () {
+            assert.deepEqual(plugin.parseSeriesMeta("Total addresses"),
+                {name: "Total addresses", meta: {}});
+        });
+
+        it("should parse a renderer", function () {
+            assert.deepEqual(plugin.parseSeriesMeta("renderer=area;;10.0.0.0/24"),
+                {name: "10.0.0.0/24", meta: {renderer: "area"}});
+        });
+
+        it("should parse a renderer and a colour", function () {
+            assert.deepEqual(plugin.parseSeriesMeta("renderer=area;;color=#d9d9d9;;Unassigned"),
+                {name: "Unassigned", meta: {renderer: "area", color: "#d9d9d9"}});
+        });
+
+        it("should keep equals signs in values", function () {
+            assert.deepEqual(plugin.parseSeriesMeta("note=a=b;;name").meta, {note: "a=b"});
+        });
+    });
+
+    describe("displayName", function () {
+        it("should shorten a NAV metric path inside function calls to its last two parts", function () {
+            const target = "scaleToSeconds(nonNegativeDerivative(nav.devices.gw_example_org.ports.ge-1_1_0.ifInErrors),1)";
+            assert.equal(plugin.displayName(target), "ge-1_1_0.ifInErrors");
+        });
+
+        it("should keep a plain alias", function () {
+            assert.equal(plugin.displayName("ge-1_1_0 ifInOctets"), "ge-1_1_0 ifInOctets");
+        });
+    });
+
+    describe("withAlpha", function () {
+        it("should convert #rrggbb to rgba", function () {
+            assert.equal(plugin.withAlpha("#0072B2", 0.3), "rgba(0, 114, 178, 0.3)");
+        });
+
+        it("should convert #rgb to rgba", function () {
+            assert.equal(plugin.withAlpha("#f00", 0.5), "rgba(255, 0, 0, 0.5)");
+        });
+
+        it("should return other colours unchanged", function () {
+            assert.equal(plugin.withAlpha("steelblue", 0.3), "steelblue");
+        });
+    });
+
+    describe("formatValue", function () {
+        it("should join an SI prefix to the unit", function () {
+            assert.equal(plugin.formatValue(4200000, "bits/s"), "4.20 Mbits/s");
+        });
+
+        it("should put a space between a plain number and the unit", function () {
+            assert.equal(plugin.formatValue(12, "errors/s"), "12.00 errors/s");
+        });
+
+        it("should format zero", function () {
+            assert.equal(plugin.formatValue(0, "errors/s"), "0 errors/s");
+        });
+
+        it("should leave out a missing unit", function () {
+            assert.equal(plugin.formatValue(4200), "4.20 k");
+        });
+
+        it("should show a missing value as a dash", function () {
+            assert.equal(plugin.formatValue(null, "bits/s"), "–");
+        });
+
+        it("should show a whole number without decimals in the integer format", function () {
+            assert.equal(plugin.formatValue(97, "addresses", "integer"), "97 addresses");
+        });
+
+        it("should round an average in the integer format", function () {
+            assert.equal(plugin.formatValue(96.25, "", "integer"), "96");
+        });
+
+        it("should keep the SI prefix for large values in the integer format", function () {
+            assert.equal(plugin.formatValue(65660, "", "integer"), "65.66 k");
+        });
+
+        it("should show a missing value as a dash in the integer format", function () {
+            assert.equal(plugin.formatValue(null, "", "integer"), "–");
+        });
+    });
+
+    describe("palette", function () {
+        it("should contain eight hex colours", function () {
+            assert.lengthOf(plugin.palette, 8);
+            plugin.palette.forEach(color => assert.match(color, /^#[0-9A-F]{6}$/));
+        });
+    });
 });
