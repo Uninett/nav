@@ -308,10 +308,19 @@ title, Sphinx shows them on the page instead.
   The distinction still matters at the larger sites, where many users only
   have access to a few tools.
 
+  A new page has a single audience. An existing page that addresses several
+  audiences can list them all, separated by commas, with its main audience
+  first, e.g. ``:audience: user, operator``. Like ``mixed`` for
+  ``:diataxis:``, this means that the page should be split.
+
 Most existing pages do not have these fields yet. To list the pages that
 still need to be assessed, run::
 
   git grep -L '^:diataxis:' -- 'doc/*.rst'
+
+To list the pages that still need to be split, run::
+
+  git grep -l -e '^:diataxis: mixed' -e '^:audience: .*,' -- 'doc/*.rst'
 
 
 Glossary and index
