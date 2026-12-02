@@ -5,6 +5,9 @@ Fixes #<!-- ISSUE-ID -->. Dependent on #<!-- PULL-REQUEST-ID -->. <!-- Reference
 <!-- Add a description of what this PR does and why it is needed. If a linked ticket(s)
 fully cover it, you can omit this. -->
 
+<!-- If AI tools did a significant part of the work, we appreciate it if you say so here.
+See https://nav.readthedocs.io/en/latest/hacking/hacking.html#ai-contributions -->
+
 <!-- remove things that do not apply -->
 ### This pull request
 * adds/changes/removes a dependency
