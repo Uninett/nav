@@ -51,15 +51,47 @@ issue`_ or `GitHub discussion`_ for this, but the ``nav-dev`` mailing list is
 also an option.
 
 Base your patches on the relevant Git branches. If you are submitting
-a patch for an issue that affects the *latest stable series*, base your patch
-on that series branch (``<major>.<minor>.x``). If you are submitting
-patches containing *new features*, base them on the ``master`` branch.
+a patch for a bug that affects the *latest stable series*, base your patch
+on that series branch (``<major>.<minor>.x``). Base everything else on the
+``master`` branch.
 
 Please submit your changes in the form of a **pull request** against the
 `official NAV Github repository`__. From there, we can review and
 comment on your changes. The entire CI test suite will be automatically
 run against your pull request, and the automatic CLA signing process is
 initiated by the CLA Assistant.
+
+.. _pr-expectations:
+
+What we expect from a pull request
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Reviewing takes time, and our reviewers are few. To make the best use of
+their time, every pull request should:
+
+* **Follow the pull request template.** GitHub pre-fills the description of
+  a new pull request with our template. Fill in the description and the
+  contributor checklist. Remove checklist items that do not apply, or explain
+  why you left them unchecked. Only check the boxes for things you have
+  actually done.
+* **Explain what the change does, and why.** Link to the issue it fixes, using
+  ``Fixes #<issue number>``. If the linked issue explains everything, you can
+  keep the description short.
+* **Be explained by its author.** You should be able to explain every change
+  in your pull request. You should also answer review comments yourself.
+* **Be based on the correct branch**, as explained above.
+* **Add or amend tests** for new or changed code. See `Testing and Continuous
+  Integration`_.
+* **Include a changelog fragment** in most cases. See `Adding a changelog
+  entry`_.
+* **Follow our coding style**, and add the license boilerplate header to new
+  Python files. See `Coding style`_ and `Python boilerplate headers`_.
+* **Update the documentation** if the change affects how NAV is installed,
+  configured or used.
+* **Tell reviewers how to observe the change**, unless a linked issue already
+  does. List the commands to run, the URLs to visit or the steps to take in
+  the web interface. Changes to the user interface should include
+  screenshots from before and after the change.
 
 
 Contributor License Agreement
@@ -109,10 +141,14 @@ Adding a changelog entry
 
 We are using `towncrier`_ to automatically produce the changelog from separate files
 at the time of a release. These files can be found in the folder :file:`changelog.d/`.
-Every entry should explain what a change does in terms that are understandable for end
-users.
+Every entry should explain what a change does in terms its audience will
+understand. Depending on the change, that audience may be NAV users or NAV
+developers.
 
-When creating a pull request you should also add such a file.
+When creating a pull request you should also add such a file. This includes
+changes that affect NAV developers, not just NAV users. Some changes need no
+changelog entry, but there is no fixed rule for which ones. When in doubt, add
+one. The reviewer has the final say.
 
 The name of the file consists of three parts separated by a period:
 
@@ -135,7 +171,11 @@ changelog text as content or you can use towncrier to create such a file as foll
    $ towncrier create -c "Changelog content" 214.added.md
 
 When opening a pull request there will be a check to make sure that a news fragment is
-added and it will fail if it is missing.
+added and it will fail if it is missing. If a change needs no changelog
+entry, the ``nonews`` label must be added to the pull request to skip the
+check. Only maintainers can add labels. If you are an external contributor,
+explain in the pull request why you think no entry is needed. A maintainer
+will add the label if they agree.
 
 .. _towncrier: https://towncrier.readthedocs.io/
 
