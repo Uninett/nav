@@ -40,6 +40,20 @@ define([
 
     });
 
+    describe("formatKMGT", function () {
+        it("should label zero", function () {
+            assert.strictEqual(plugin.formatKMGT(0), 0);
+        });
+
+        it("should add a prefix to large negative numbers", function () {
+            assert.equal(plugin.formatKMGT(-2000), "-2K");
+        });
+
+        it("should round small negative numbers", function () {
+            assert.equal(plugin.formatKMGT(-0.123), "-0.12");
+        });
+    });
+
     describe("parseSeriesMeta", function () {
         it("should return the name and no metadata when there is none", function () {
             assert.deepEqual(plugin.parseSeriesMeta("Total addresses"),

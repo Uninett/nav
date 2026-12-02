@@ -101,8 +101,7 @@ define([], () => {
         else if (absY >= 1e9) { return y / 1e9 + "G"; }
         else if (absY >= 1e6) { return y / 1e6 + "M"; }
         else if (absY >= 1e3) { return y / 1e3 + "K"; }
-        else if (absY < 1 && y > 0) { return y.toFixed(2); }
-        else if (absY === 0) { return ''; }
+        else if (absY < 1 && absY > 0) { return y.toFixed(2); }
         else { return y; }
     }
 
