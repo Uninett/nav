@@ -197,12 +197,15 @@ interface links to the copy of the documentation it serves under ``/doc/``.
 Every page that is moved or renamed must leave a redirect behind, so that
 old links keep working.
 
-Move a page in a commit of its own, without changing its content. Git does
-not record renames, but detects them when a file's content is mostly
-unchanged. A commit that only moves a page keeps the page's history easy to
-follow, and is easy to review. Make content changes in separate commits.
+Move pages in commits of their own, without changing their content. Git
+does not record renames, but detects them when a file's content is mostly
+unchanged. A commit that only moves pages keeps their history easy to follow,
+and is easy to review. Make content changes in separate commits. Related
+pages can be moved together, in the same pull request or even the same
+commit.
 
-A commit that moves a page should:
+The redirect belongs in the same commit as the move, so that a page is never
+moved without one. A commit that moves a page should:
 
 1. Move the file with :command:`git mv`.
 2. Update the ``toctree`` entries that list it.
@@ -225,8 +228,11 @@ A commit that moves a page should:
           "howto/setting-up-logging": "/using/howto/logging.html",
       }
 
-   Keep the dictionary sorted by key. If the page has been moved before,
-   update the earlier redirects to point to its new location too.
+   Keep the dictionary sorted by key. If every pull request added its
+   redirects at the end, any two of them would conflict with each other. In
+   a sorted dictionary, they usually change different lines. If the page has
+   been moved before, update the earlier redirects to point to its new
+   location too.
 
 After the move, check that the build gives no new warnings. Redirects are
 not validated by the build, so open the old URL in the pull request's Read
