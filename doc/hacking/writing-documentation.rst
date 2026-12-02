@@ -6,9 +6,9 @@ Writing NAV documentation
 =========================
 
 NAV's documentation has grown over many years without a common structure.
-We are gradually reorganizing it according to `Diátaxis
-<https://diataxis.fr/>`_, a framework for organizing technical
-documentation. Most of the existing documentation does not follow it yet.
+We are gradually reorganizing it according to `Diátaxis`_, a framework for
+organizing technical documentation. Most of the existing documentation does
+not follow it yet.
 
 This page describes the structure we are aiming for, and what to do when you
 add a new page or change an existing one, so that each change moves the
@@ -155,9 +155,8 @@ Changing the structure gradually
 
 We are not reorganizing the documentation in one go. Instead, every change
 should move it a little closer to the structure above. This follows the
-`Diátaxis advice on applying it to existing documentation
-<https://diataxis.fr/how-to-use-diataxis/>`_. Restructuring happens on
-``master`` only. Pull requests against a stable branch (``<major>.<minor>.x``)
+`Diátaxis advice on applying it to existing documentation`_. Restructuring
+happens on ``master`` only. Pull requests against a stable branch (``<major>.<minor>.x``)
 do not move or split pages.
 
 When you **add a new page**:
@@ -335,4 +334,6 @@ them in the general index:
 
 
 
+.. _Diátaxis: https://diataxis.fr/
+.. _Diátaxis advice on applying it to existing documentation: https://diataxis.fr/how-to-use-diataxis/
 .. _NAV wiki: https://nav.uninett.no/wiki/
