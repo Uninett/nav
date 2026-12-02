@@ -140,6 +140,17 @@ agents and large language models. However:
 All the other guidelines on this page apply equally to AI-assisted
 contributions.
 
+.. _closing-prs:
+
+Pull requests that do not follow these guidelines
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Maintainers may close a pull request without a detailed review if it does
+not follow the guidelines above. Examples are a pull request that ignores the
+template, or one whose author cannot explain the change. This is not a
+judgment of you as a contributor. Once you have addressed the problems, feel
+free to open a new pull request. You can also ask us to reopen the old one.
+
 
 Contributor License Agreement
 -----------------------------
