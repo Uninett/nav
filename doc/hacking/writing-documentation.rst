@@ -117,8 +117,11 @@ part and kind has its own directory under :file:`doc/`:
        tutorials/
        howto/            install, configure, use the web tools, use the
                          API, troubleshoot, upgrade
-       reference/        web tools, command line programs, configuration
-                         files, event and alert types, REST API, glossary
+       reference/        REST API, glossary
+           tools/        one page per tool in NAV's toolbox
+           configuration/
+                         configuration files, command line programs,
+                         event and alert types
        explanation/      how NAV works, organizing your network data,
                          events and alerts, topology, users and
                          privileges, metrics
@@ -133,6 +136,12 @@ part and kind has its own directory under :file:`doc/`:
 
 Each directory has an :file:`index.rst` landing page. The release notes stay
 where they are.
+
+The pages in :file:`using/reference/tools/` are NAV's user manual. Write them
+for the people using each tool, who may not be able to change NAV's
+configuration. When a tool's behaviour depends on configuration, link to the
+page in :file:`using/reference/configuration/` that describes it, instead of
+describing the configuration in the tool's page.
 
 Today, most pages are still organized under the older :file:`intro/`,
 :file:`howto/`, :file:`reference/` and :file:`hacking/` directories, and many
