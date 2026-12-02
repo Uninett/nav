@@ -86,12 +86,35 @@ their time, every pull request should:
   entry`_.
 * **Follow our coding style**, and add the license boilerplate header to new
   Python files. See `Coding style`_ and `Python boilerplate headers`_.
+* **Have well-written commit messages.** See `Commit messages`_.
 * **Update the documentation** if the change affects how NAV is installed,
   configured or used.
 * **Tell reviewers how to observe the change**, unless a linked issue already
   does. List the commands to run, the URLs to visit or the steps to take in
   the web interface. Changes to the user interface should include
   screenshots from before and after the change.
+
+.. _commit-messages:
+
+Commit messages
+~~~~~~~~~~~~~~~
+
+Years from now, the commit log may be the only explanation of why the code
+looks the way it does. Please follow the guidelines in `How to Write a Git
+Commit Message`_. In short:
+
+* The subject line completes the sentence "If applied, this commit will ...".
+* The subject line starts with a capital letter, does not end with
+  punctuation, and is 50 characters or less.
+* A blank line separates the subject from the body, and the body is wrapped
+  at 72 characters.
+* The body explains *why* the change was made, whenever the subject line and
+  the diff do not make that obvious.
+
+We prefer a series of small, focused commits over one large commit.
+``fixup!`` and ``amend!`` commits are fine while a pull request is under
+review, but they must be squashed before it is merged. The CI check *Ensure
+no fixup! or amend! commits are present* will fail until they are.
 
 
 Contributor License Agreement
@@ -631,3 +654,4 @@ __ Github_
 .. _Ruff: https://docs.astral.sh/ruff/
 .. _SonarCloud: https://sonarcloud.io/
 .. _devcontainers: https://containers.dev/
+.. _How to Write a Git Commit Message: https://cbea.ms/git-commit/
