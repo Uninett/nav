@@ -23,6 +23,7 @@ first. Pull requests that do not follow these guidelines may be closed without a
 <!-- If you leave an item unchecked for any other reason, please explain why below it. -->
 
 * [ ] Added a changelog fragment for [towncrier](https://nav.readthedocs.io/en/latest/hacking/hacking.html#adding-a-changelog-entry)
+* [ ] Can explain every change in this pull request, and will answer review comments myself
 * [ ] Added/amended tests for new/changed code
 * [ ] Added/changed documentation
 * [ ] Linted/formatted the code with ruff, easiest by using [pre-commit](https://nav.readthedocs.io/en/latest/hacking/hacking.html#pre-commit-hooks-and-ruff)
