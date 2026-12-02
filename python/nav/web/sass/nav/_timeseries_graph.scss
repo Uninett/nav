@@ -6,6 +6,59 @@
     background-color: white;
     border: 1px solid gainsboro;
     padding: .5em;
+
+    // Keeps the height of a graph with one row of legend until the graph
+    // is drawn, so that the page does not jump when it appears
+    &:empty {
+        min-height: 262px;
+    }
+
+    > * {
+        transition: opacity .15s;
+    }
+
+    // Fades the old graph while new data loads
+    &[aria-busy="true"] > * {
+        opacity: .35;
+    }
+}
+
+/*
+ * graphfetcher.js puts the container in a frame, with a status message on
+ * top of the graph while the data loads, or if it could not be loaded.
+ */
+.nav-graph-frame {
+    position: relative;
+}
+
+.nav-graph-status {
+    // Covers the graph and centres the message on it. Clicks go through to
+    // the graph.
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4em;
+    margin: 0;
+    color: #222;
+    font-size: 14px;
+    white-space: nowrap;
+    pointer-events: none;
+
+    &:not(:empty) {
+        animation: nav-graph-status-in .15s;
+    }
+}
+
+@keyframes nav-graph-status-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.nav-graph-status-error {
+    color: #b30000;
 }
 
 /*
