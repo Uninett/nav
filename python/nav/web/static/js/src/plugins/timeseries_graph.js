@@ -126,6 +126,17 @@ define(function (require) {
     }
 
 
+    /** Creates a button that resets the zoom. It is hidden until the graph is zoomed. */
+    function createResetButton() {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tiny secondary nav-graph-reset-zoom';
+        button.textContent = 'Reset zoom';
+        button.hidden = true;
+        return button;
+    }
+
+
     /** Gives the canvas a text alternative for screen readers */
     function labelCanvas(canvas, title, unit, datasets) {
         const names = datasets.map(d => d.label).join(', ');
@@ -157,8 +168,15 @@ define(function (require) {
         wrapper.style.width = '0';
         wrapper.style.minWidth = '100%';
         const canvas = document.createElement('canvas');
-        wrapper.appendChild(canvas);
+        // Lets the reset button move focus to the graph when it hides itself
+        canvas.tabIndex = -1;
+        const resetButton = createResetButton();
+        wrapper.append(canvas, resetButton);
         container.appendChild(wrapper);
+        // Called by the zoom plugin with {chart}
+        const updateResetButton = ({chart}) => {
+            resetButton.hidden = !chart.isZoomedOrPanned();
+        };
 
         const chart = new Chart(canvas, {
             type: 'line',
@@ -201,9 +219,9 @@ define(function (require) {
                         },
                     },
                     zoom: {
-                        zoom: {drag: {enabled: true}, mode: 'x'},
+                        zoom: {drag: {enabled: true}, mode: 'x', onZoomComplete: updateResetButton},
                         // Shift-drag pans, because a plain drag zooms. Panning needs Hammer.js.
-                        pan: {enabled: true, mode: 'x', modifierKey: 'shift'},
+                        pan: {enabled: true, mode: 'x', modifierKey: 'shift', onPanComplete: updateResetButton},
                         // Stops panning outside the data
                         limits: {x: {min: 'original', max: 'original'}},
                     },
@@ -211,8 +229,15 @@ define(function (require) {
             },
         });
 
-        const resetZoom = () => chart.resetZoom();
+        const resetZoom = () => {
+            chart.resetZoom();
+            updateResetButton({chart});
+        };
         canvas.addEventListener('dblclick', resetZoom);
+        resetButton.addEventListener('click', () => {
+            resetZoom();
+            canvas.focus();
+        });
         labelCanvas(canvas, title, unit, datasets);
         if (!compact) {
             container.appendChild(createLegend(chart));
