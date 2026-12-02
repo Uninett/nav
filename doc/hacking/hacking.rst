@@ -71,9 +71,10 @@ their time, every pull request should:
 
 * **Follow the pull request template.** GitHub pre-fills the description of
   a new pull request with our template. Fill in the description and the
-  contributor checklist. Remove checklist items that do not apply, or explain
-  why you left them unchecked. Only check the boxes for things you have
-  actually done.
+  contributor checklist. Only check the boxes for things you have actually
+  done. If an item does not apply, leave its box unchecked and strike through
+  its text. For example: ``* [ ] ~~Item text~~``. If you leave an item
+  unchecked for any other reason, explain why below it.
 * **Explain what the change does, and why.** Link to the issue it fixes, using
   ``Fixes #<issue number>``. If the linked issue explains everything, you can
   keep the description short.
