@@ -315,4 +315,24 @@ still need to be assessed, run::
   git grep -L '^:diataxis:' -- 'doc/*.rst'
 
 
+Glossary and index
+==================
+
+NAV uses many terms of its own, such as *netbox* and *IP device*. Define them
+in the glossary in :file:`doc/glossary.rst`, and refer to them with the
+``:term:`` role, e.g. ``:term:`netbox```. Referring to a term the first time
+it appears on a page is enough.
+
+Add index entries for the important concepts, programs and configuration
+options that a page describes, with the ``index`` directive. Sphinx collects
+them in the general index:
+
+.. code-block:: rst
+
+   .. index::
+      single: ipdevpoll; jobs
+      single: ipdevpoll.conf
+
+
+
 .. _NAV wiki: https://nav.uninett.no/wiki/
