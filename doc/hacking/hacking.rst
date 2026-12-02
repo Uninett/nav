@@ -19,17 +19,17 @@ While Sikt is still the main contributor to NAV, developing NAV to support the
 needs of the Norwegian higher education community, contributions from third
 parties are highly appreciated.
 
-We communicate mainly through mailing lists and GitHub_. At times, Sikt also
-arranges workshops and gatherings for its customers: Norwegian universities,
-university colleges and research institutions.
+We communicate mainly through GitHub_ issues, discussions and pull requests.
+The mailing lists remain an alternative for those who prefer email. At times,
+Sikt also arranges workshops and gatherings for its customers: Norwegian
+universities, university colleges and research institutions.
 
 To contribute:
 
 Go to https://nav.uninett.no/ and
 
-* Join the mailing lists.  The ``nav-dev`` mailing list in
-  particular is for discussing NAV development.  So far, this is a
-  low traffic list. We can only hope this will change ;-)
+* If you prefer email, join the mailing lists. The ``nav-dev`` mailing list
+  in particular is for discussing NAV development.
 * Get a copy of the latest development sources by cloning the
   Git-repository at GitHub_.
 * Take a look at the `project reports from previous development projects at
@@ -37,7 +37,7 @@ Go to https://nav.uninett.no/ and
   and others) - design specifications and other useful bits of historic NAV
   information is mostly to be found in these. Unfortunately, some of the
   oldest project documentation is in Norwegian only. Do not hesitate to ask
-  for help on the mailing lists.
+  for help on GitHub or the mailing lists.
 
 .. _submitting_patches:
 
@@ -45,9 +45,10 @@ Submitting pull requests / patches
 ----------------------------------
 
 Unless you are submitting one-off fixes for bugs and small issues,
-please take the time to discuss your change proposals on the
-**nav-dev** mailing list.  This will increase the chances of having
-your patches accepted.
+please take the time to discuss your change proposals with us first. This will
+increase the chances of having your patches accepted. We prefer a `GitHub
+issue`_ or `GitHub discussion`_ for this, but the ``nav-dev`` mailing list is
+also an option.
 
 Base your patches on the relevant Git branches. If you are submitting
 a patch for an issue that affects the *latest stable series*, base your patch
@@ -575,6 +576,8 @@ will by default only be available when logged in as a NAV administrator.
 
 .. _GitHub: https://github.com/Uninett/nav
 __ Github_
+.. _GitHub issue: https://github.com/Uninett/nav/issues
+.. _GitHub discussion: https://github.com/Uninett/nav/discussions
 .. _RequireJS: http://requirejs.org/
 .. _Git: https://git-scm.com/
 .. _pytest: http://pytest.org/
