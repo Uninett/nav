@@ -244,6 +244,27 @@ section anchors (``page.html#section``). Redirects only cover whole pages,
 so links to sections that moved to another page break silently.
 
 
+Retiring a wiki page
+--------------------
+
+Some of NAV's documentation still lives in the old `NAV wiki`_. When the
+content of a wiki page has been moved to these docs, replace the wiki page
+with a redirect to its new location, so that old links keep working.
+
+Only do this after the pull request with the new page has been merged, and
+Read the Docs has published it on ``latest``. Until then, the redirect would
+lead nowhere.
+
+1. Log in to the wiki, and open ``https://nav.uninett.no/wiki/<page>?do=edit``.
+2. Replace the whole page with
+   ``~~REDIRECT>https://nav.readthedocs.io/en/latest/<path>.html~~``, with the
+   edit summary "Moved to the official NAV documentation".
+3. Check that :command:`curl -sI https://nav.uninett.no/wiki/<page>` answers
+   ``301``, with the new URL as ``location``.
+
+The old content stays available in the page's revision history.
+
+
 Marking a page's kind and audience
 ==================================
 
@@ -292,3 +313,6 @@ Most existing pages do not have these fields yet. To list the pages that
 still need to be assessed, run::
 
   git grep -L '^:diataxis:' -- 'doc/*.rst'
+
+
+.. _NAV wiki: https://nav.uninett.no/wiki/
