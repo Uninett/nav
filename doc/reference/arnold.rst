@@ -232,12 +232,16 @@ arnold.conf
 The only option Arnold reads from ``nav/etc/arnold/arnold.conf`` is
 ``allowtypes`` in the ``arnold`` section. It is a comma-separated list of the
 device categories Arnold is allowed to detain ports on, and is set to
-``SW,EDGE`` in the shipped file. Arnold does not detain ports on devices in
-other categories, and treats addresses found only behind such devices as
-unknown.
+``SW,EDGE`` in the shipped file.
 
-The other options in the file are not used. The log levels are set in
-``logging.conf``, see `Logging`_.
+Arnold will not detain ports on devices whose category is not in
+``allowtypes``. When looking up an IP or MAC address, Arnold ignores any
+switch ports on such devices where the address was seen. If the address has
+recently been seen only on such devices, Arnold reports that it has no
+information about it (``No information available for id``).
+
+The other options in the file are leftovers from older versions of Arnold and
+are ignored. The log levels are set in ``logging.conf``, see `Logging`_.
 
 nonblock.conf
 ~~~~~~~~~~~~~
@@ -272,9 +276,9 @@ more information about how to create a template.
 Logging
 =======
 
-The arnold scripts logs to individual files stored in
-``nav/var/log/arnold/``. The webinterface logs to STDERR, which Apache most
-probably puts in it's error.log. The loglevel used for each script must be set
+The Arnold scripts log to individual files stored in
+``nav/var/log/arnold/``. The web interface logs to STDERR, which Apache most
+probably puts in its error.log. The loglevel used for each script can be set
 in the ``[levels]`` section of ``logging.conf``.
 
 The loggers are listed below. They all log at the ``INFO`` level by default,
@@ -285,8 +289,10 @@ inherited from the ``nav`` logger. To change the level, add lines like these::
   nav.autoenable = DEBUG
   nav.arnold = DEBUG
 
-``nav.arnold`` logs the detentions themselves, whichever program makes them.
-The web interface also logs to loggers under ``nav.web.arnold``.
+``nav.arnold`` is the logger for the shared Arnold library used by all the
+scripts and the web interface. Its messages appear in the log of whichever
+one is using it. The web interface also logs to loggers under
+``nav.web.arnold``.
 
 
 FAQ
