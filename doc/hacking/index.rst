@@ -19,3 +19,4 @@
    web-interface-customization
    /api/searchproviders
    snmp-tunnels
+   arnold
