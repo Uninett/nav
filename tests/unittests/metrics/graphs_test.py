@@ -4,6 +4,7 @@ import pytest
 from nav.metrics.graphs import extract_series_name, translate_serieslist_to_regex
 from nav.metrics.graphs import get_sensor_meta
 from nav.metrics.graphs import Graph
+from nav.metrics.graphs import json_graph_url
 from nav.metrics.graphs import merge_subtitle_into_title
 from nav.models.manage import Sensor
 
@@ -63,6 +64,12 @@ def test_given_subtitle_when_creating_graph_then_it_should_be_a_url_argument():
 def test_given_no_subtitle_when_creating_graph_then_it_should_not_be_a_url_argument():
     graph = Graph(title='VLAN 1')
     assert 'subtitle' not in graph.args
+
+
+def test_given_extra_arguments_when_creating_json_graph_url_then_it_should_add_them():
+    url = json_graph_url('a.b', title='Title', valueformat='integer')
+    assert 'valueformat=integer' in url
+    assert 'format=json' in url
 
 
 def test_given_title_and_subtitle_when_merging_then_title_should_hold_both():

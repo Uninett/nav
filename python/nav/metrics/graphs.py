@@ -404,12 +404,12 @@ def nonempty_series(series_list: str, x_files_factor: float = 0.0) -> str:
     return tmpl.format(series_list=series_list, x_files_factor=x_files_factor)
 
 
-def json_graph_url(*series_list: str, title: str) -> str:
+def json_graph_url(*series_list: str, title: str, **kwargs: str) -> str:
     """
     Create a url for fetching the JSON data necessary to graph the supplied
-    series_lists.
+    series_lists. Extra keyword arguments are added to the url.
     """
-    return get_simple_graph_url(series_list, format="json", title=title)
+    return get_simple_graph_url(series_list, format="json", title=title, **kwargs)
 
 
 def merge_subtitle_into_title(url: str) -> str:

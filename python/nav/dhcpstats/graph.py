@@ -82,7 +82,9 @@ def fetch_graph_urls_for_prefixes(prefixes: list[IPy.IP]) -> list[str]:
             f"{path.group_name} {type_human} on DHCPv{path.ip_version} server "
             f"'{path.server_name}'"
         )
-        graph_urls.append(json_graph_url(*graph_lines, title=title))
+        graph_urls.append(
+            json_graph_url(*graph_lines, title=title, valueformat="integer")
+        )
     return graph_urls
 
 
