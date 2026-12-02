@@ -136,3 +136,45 @@
         display: none;
     }
 }
+
+/*
+ * Help on how to use a time series graph, shown as a popover from the Help
+ * button under the graph (graphfetcher.js).
+ */
+.nav-graph-help-button {
+    margin-left: .5em;
+
+    .fa {
+        margin-right: .25em;
+    }
+}
+
+.nav-graph-help {
+    max-width: 24em;
+    padding: .5em .75em;
+    border: 1px solid gainsboro;
+    background-color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+    color: #222;
+    font-size: 14px;
+
+    ul {
+        margin: 0 0 0 1.1em;
+        font-size: inherit;
+    }
+
+    li {
+        margin: .2em 0;
+    }
+}
+
+// Places the help under its button. Browsers without anchor positioning
+// (Firefox) keep the default and centre it in the window.
+@supports (position-area: block-end) {
+    .nav-graph-help {
+        inset: auto;
+        margin: .25em 0 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}

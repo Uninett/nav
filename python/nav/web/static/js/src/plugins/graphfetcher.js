@@ -126,6 +126,7 @@ define([
             }
             if (this.graphContainer) {
                 this.appendToggleTrendCheckbox();
+                this.appendHelpButton();
             }
             if (!this.config.hideAddGraphButton) {
                 this.appendAddGraphButton();
@@ -176,6 +177,23 @@ define([
             trendLabel.append(this.trends);
             this.headerNode.append(trendLabel);
             trendLabel.change(this.loadGraph.bind(this));
+        },
+        /** Adds a button that opens a short help text on how to use the graph */
+        appendHelpButton: function () {
+            const items = [
+                'Drag across the graph to zoom in.',
+                'Hold Shift and drag to move along the time axis.',
+                'Double-click the graph, or click Reset zoom, to zoom out.',
+                'Click a series in the legend to hide or show it.',
+            ];
+            const help = $('<div popover class="nav-graph-help">').append(
+                $('<ul>').append(items.map(item => $('<li>').text(item)))
+            );
+            const button = $('<button type="button" class="tiny secondary nav-graph-help-button">')
+                .append('<i class="fa fa-question-circle" aria-hidden="true"></i> Help');
+            // Lets the browser open and close the help, and set aria-expanded
+            button[0].popoverTargetElement = help[0];
+            this.headerNode.append(button, help);
         },
         selectButton: function () {
             $('button', this.headerNode).each(function (index, element) {
