@@ -262,10 +262,25 @@ title, Sphinx shows them on the page instead.
   ``mixed`` for an existing page that still needs to be split.
 
 ``:audience:``
-  The page's main audience: one of ``user`` (someone using the web interface
-  to monitor the network), ``operator`` (someone installing, configuring or
-  administering NAV, including users and privileges, or integrating with it
-  through the API) or ``developer``.
+  The page's main audience, which also decides what the page can assume
+  about its reader. One of:
+
+  ``user``
+    Someone using NAV's web interface. They may not have administrator
+    rights, or any access to the server NAV runs on, so don't ask them to
+    change configuration files or run commands.
+
+  ``operator``
+    Someone installing, configuring or administering NAV, including users
+    and privileges, or integrating with it through the API. They can be
+    assumed to have access to the server and its configuration files.
+
+  ``developer``
+    Someone changing NAV's code, or writing plugins for it.
+
+  In most NAV installations, the same people are both users and operators.
+  The distinction still matters at the larger sites, where many users only
+  have access to a few tools.
 
 Most existing pages do not have these fields yet. To list the pages that
 still need to be assessed, run::
