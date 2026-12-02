@@ -1,8 +1,11 @@
 define([
     'plugins/timeseries_graph',
-    'libs/urijs/URI',
-    'spin'
-], function (TimeSeriesGraph, URI, Spinner) {
+    'libs/urijs/URI'
+], function (TimeSeriesGraph, URI) {
+
+    // Milliseconds to wait before showing that a graph is loading
+    const LOADING_DELAY = 400;
+
     /*
      * GraphFetcher
      *
@@ -32,6 +35,9 @@ define([
         this.checkInput(node, urls);
         this.node = node;
         this.graphContainer = this.node.find('.nav-graph-container')[0];
+        if (this.graphContainer) {
+            this.status = this.createStatus(this.graphContainer);
+        }
         this.urls = urls.split(';');
         this.lastUrlIndex = -1;
         this.urlIndex = 0;  // Index of this.urls
@@ -46,7 +52,6 @@ define([
         this.lastTimeFrame = '';
         this.timeframe = 'day';
         this.isOpen = false;
-        this.spinner = this.createSpinner();
 
         this.isInitialized = false;
         var handlerId = this.node.attr('data-handler-id');
@@ -204,11 +209,87 @@ define([
                     self.node.append("<span class='alert-box alert'>Error loading image</span>");
                 };
             } else {
-                $.get(url, function (data) {
-                    const minValue = self.getMin(data) < 0 ? 'auto' : undefined;
+                // Only the last request counts, if the user clicks quickly
+                this.request?.abort();
+                this.showLoading();
+                const request = $.get(url);
+                this.request = request;
+                request.done(function (data) {
+                    const min = self.getMin(data);
+                    const minValue = min < 0 ? 'auto' : undefined;
                     self.graph = new TimeSeriesGraph(self.graphContainer, data, url, minValue);
+                    // getMin finds no minimum when there are no values
+                    if (min === Infinity) {
+                        self.showNoData();
+                    } else {
+                        self.clearStatus();
+                    }
+                });
+                request.fail(function (xhr, textStatus) {
+                    if (textStatus !== 'abort') {
+                        self.showError();
+                    }
                 });
             }
+        },
+
+        /**
+         * Puts the graph container in a frame, with a status message on top
+         * of the graph. The message is a live region, so screen readers
+         * announce it. It is empty when there is nothing to report.
+         */
+        createStatus: function (container) {
+            const frame = document.createElement('div');
+            frame.className = 'nav-graph-frame';
+            const status = document.createElement('p');
+            status.className = 'nav-graph-status';
+            status.setAttribute('role', 'status');
+            container.before(frame);
+            frame.append(container, status);
+            return status;
+        },
+
+        /**
+         * Shows that data is loading, unless it arrives within LOADING_DELAY.
+         * Then nothing changes until the new graph is drawn, which avoids a
+         * flicker. An old graph stays, but is faded.
+         */
+        showLoading: function () {
+            clearTimeout(this.loadingTimer);
+            this.loadingTimer = setTimeout(() => {
+                const icon = document.createElement('i');
+                icon.className = 'fa fa-spinner fa-spin';
+                icon.setAttribute('aria-hidden', 'true');
+                this.status.classList.remove('nav-graph-status-error');
+                this.status.replaceChildren(icon, 'Loading graph…');
+                this.graphContainer.setAttribute('aria-busy', 'true');
+            }, LOADING_DELAY);
+        },
+
+        /** Removes the graph, which would show the wrong data, and shows an error */
+        showError: function () {
+            clearTimeout(this.loadingTimer);
+            this.graph?.destroy();
+            this.graph = null;
+            const icon = document.createElement('i');
+            icon.className = 'fa fa-exclamation-triangle';
+            icon.setAttribute('aria-hidden', 'true');
+            this.status.classList.add('nav-graph-status-error');
+            this.status.replaceChildren(icon, 'Could not load graph data');
+            this.graphContainer.removeAttribute('aria-busy');
+        },
+
+        /** Says on top of the empty axes that there are no values to draw */
+        showNoData: function () {
+            this.clearStatus();
+            this.status.textContent = 'No data for this period';
+        },
+
+        clearStatus: function () {
+            clearTimeout(this.loadingTimer);
+            this.status.classList.remove('nav-graph-status-error');
+            this.status.replaceChildren();
+            this.graphContainer.removeAttribute('aria-busy');
         },
 
         /**
@@ -263,11 +344,6 @@ define([
             var generatedURL = uri.toString();
             this.generatedURL = generatedURL;
             return generatedURL;
-        },
-
-        createSpinner: function () {
-            var options = {};  // Who knows, maybe in the future?
-            return new Spinner(options);
         }
     };
 
