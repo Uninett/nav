@@ -120,3 +120,19 @@
     height: .9em;
     border: 2px solid;
 }
+
+/*
+ * Shown in the top right corner of a time series graph while it is zoomed
+ * in or panned.
+ */
+.nav-graph-reset-zoom {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+
+    // Foundation's button styles would show the button anyway
+    &[hidden] {
+        display: none;
+    }
+}
