@@ -12,7 +12,7 @@
  * - minValue: undefined to start the Y axis at 0, or 'auto' to fit the data.
  * - options: {compact: true} for a small graph, such as a sensor graph
  *
- * Returns {chart, destroy()}.
+ * Returns {chart, destroy()}. destroy() also empties the container.
  */
 define(function (require) {
 
@@ -23,8 +23,9 @@ define(function (require) {
     require('chartjs-adapter-moment');  // Lets the time scale use moment
     require('chartjs-plugin-zoom');     // Registers the zoom plugin
 
-    // The legend is drawn inside the canvas, so this height includes it
-    const HEIGHT = 250;
+    // The canvas holds the title, the plot and the axes. The legend is an
+    // HTML list below it, so it can wrap without shrinking the plot.
+    const HEIGHT = 215;
     const COMPACT_HEIGHT = 150;
     const DAY = 24 * 60 * 60 * 1000;
 
@@ -82,6 +83,46 @@ define(function (require) {
             return time.format('HH:mm');
         }
         return [time.format('HH:mm'), time.format('D MMM')];
+    }
+
+
+    /**
+     * Creates the legend as an HTML list, so that it wraps like text and
+     * screen readers can use it. Each entry is a toggle button that shows or
+     * hides its series. Hovering over or focusing an entry highlights it.
+     */
+    function createLegend(chart) {
+        const list = document.createElement('ul');
+        list.className = 'nav-graph-legend';
+        chart.data.datasets.forEach((dataset, index) => {
+            const swatch = document.createElement('span');
+            swatch.className = 'nav-graph-legend-swatch';
+            swatch.setAttribute('aria-hidden', 'true');
+            swatch.style.borderColor = dataset.navColors.border;
+            swatch.style.backgroundColor = dataset.navColors.background;
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-pressed', 'true');
+            button.append(swatch, dataset.label);
+            button.addEventListener('click', () => {
+                const visible = !chart.isDatasetVisible(index);
+                chart.setDatasetVisibility(index, visible);
+                button.setAttribute('aria-pressed', String(visible));
+                chart.update();
+            });
+            const highlight = () => highlightDataset(chart, index);
+            const unhighlight = () => highlightDataset(chart, null);
+            button.addEventListener('mouseenter', highlight);
+            button.addEventListener('mouseleave', unhighlight);
+            button.addEventListener('focus', highlight);
+            button.addEventListener('blur', unhighlight);
+
+            const item = document.createElement('li');
+            item.appendChild(button);
+            list.appendChild(item);
+        });
+        return list;
     }
 
 
@@ -152,13 +193,8 @@ define(function (require) {
                 plugins: {
                     title: {display: Boolean(title), text: title, font: {size: 16}},
                     subtitle: {display: Boolean(subtitle), text: subtitle, font: {size: 14}},
-                    legend: {
-                        display: !compact,
-                        position: 'bottom',
-                        labels: {font: {size: 14}},
-                        onHover: (event, item, legend) => highlightDataset(legend.chart, item.datasetIndex),
-                        onLeave: (event, item, legend) => highlightDataset(legend.chart, null),
-                    },
+                    // createLegend draws the legend as HTML instead
+                    legend: {display: false},
                     tooltip: {
                         callbacks: {
                             label: item => `${item.dataset.label}: ${GraphUtils.formatValue(item.parsed.y, unit, valueFormat)}`,
@@ -178,12 +214,17 @@ define(function (require) {
         const resetZoom = () => chart.resetZoom();
         canvas.addEventListener('dblclick', resetZoom);
         labelCanvas(canvas, title, unit, datasets);
+        if (!compact) {
+            container.appendChild(createLegend(chart));
+        }
 
         const graph = {
             chart: chart,
             destroy() {
                 canvas.removeEventListener('dblclick', resetZoom);
                 chart.destroy();
+                // Removes the canvas and the legend, with its listeners
+                container.replaceChildren();
                 delete container._navGraph;
             },
         };
