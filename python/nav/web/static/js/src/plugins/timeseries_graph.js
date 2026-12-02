@@ -137,6 +137,32 @@ define(function (require) {
     }
 
 
+    /**
+     * Shows a crosshair cursor over the plot, as a hint that you can drag
+     * there to zoom, and a left-right arrow while you drag. With Shift held
+     * on a zoomed graph, it shows a hand, as a hint that you can drag to pan.
+     */
+    const cursorPlugin = {
+        id: 'navCursor',
+        afterEvent(chart, {event}) {
+            const canvas = chart.canvas;
+            const area = chart.chartArea;
+            const pressed = Boolean(event.native?.buttons);
+            const inPlot = event.x >= area.left && event.x <= area.right &&
+                event.y >= area.top && event.y <= area.bottom;
+            // A drag that starts in the plot keeps its cursor outside it
+            const active = inPlot || (pressed && canvas.style.cursor !== '');
+            let cursor = '';
+            if (active && event.native?.shiftKey && chart.isZoomedOrPanned()) {
+                cursor = pressed ? 'grabbing' : 'grab';
+            } else if (active) {
+                cursor = pressed ? 'ew-resize' : 'crosshair';
+            }
+            canvas.style.cursor = cursor;
+        },
+    };
+
+
     /** Gives the canvas a text alternative for screen readers */
     function labelCanvas(canvas, title, unit, datasets) {
         const names = datasets.map(d => d.label).join(', ');
@@ -180,9 +206,12 @@ define(function (require) {
 
         const chart = new Chart(canvas, {
             type: 'line',
+            plugins: [cursorPlugin],
             data: {datasets: datasets},
             options: {
                 animation: false,
+                // Chart.js's default events, and the mouse button for cursorPlugin
+                events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove', 'mousedown', 'mouseup'],
                 maintainAspectRatio: false,
                 interaction: {mode: 'index', intersect: false},
                 scales: {
