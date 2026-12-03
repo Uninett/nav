@@ -94,7 +94,9 @@ This grants the SNMPv3 group ``mygroup`` access to all contexts starting with
 SNMPv3 engine IDs
 ~~~~~~~~~~~~~~~~~
 
-Every SNMPv3 agent has an *engine ID* that identifies it.
+Every SNMPv3 agent has an *engine ID* that identifies it. NAV remembers the
+engine ID of each device it talks to. When a device is replaced, NAV discovers
+the new device's engine ID by itself.
 
 .. warning::
 
@@ -104,8 +106,8 @@ Every SNMPv3 agent has an *engine ID* that identifies it.
    devices gives them all the same ID. NAV cannot tell such devices apart, which
    leads to spurious timeouts and flapping ``snmpAgentState`` alerts.
 
-If NAV has trouble reaching your SNMPv3 devices, see the FAQ entry
-:ref:`faq-snmpv3-flapping`.
+If NAV has trouble reaching your SNMPv3 devices, see the FAQ entries
+:ref:`faq-snmpv3-flapping` and :ref:`faq-replaced-snmpv3-device`.
 
 NAPALM
 ------

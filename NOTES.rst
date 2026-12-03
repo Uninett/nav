@@ -122,6 +122,22 @@ New navdashboard CLI tool
 A new :program:`navdashboard` command line tool is available for listing,
 exporting and importing dashboards.
 
+SNMPv3 engine IDs are now remembered
+------------------------------------
+
+Starting with NAV 5.19.3, :program:`ipdevpoll` remembers the SNMPv3 engine ID
+of each device it talks to. Previously, every SNMPv3 session began by
+discovering the engine ID, which blocks the whole :program:`ipdevpoll` process.
+Unresponsive SNMPv3 devices could therefore freeze ipdevpoll workers, leading to
+killed workers, lost jobs and gaps in graphs.
+
+When an SNMPv3 device is replaced, NAV must discover the new device's engine ID.
+With Net-SNMP 5.9.4 or older on the NAV server, this can take up to 30 minutes,
+during which NAV can't reach the device. This includes Debian 12 and 13, and
+therefore NAV's Debian packages. See the FAQ entry
+:ref:`faq-replaced-snmpv3-device` for details, and for how to speed this up.
+
+
 NAV 5.18
 ========
 
