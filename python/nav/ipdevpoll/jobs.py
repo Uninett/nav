@@ -26,6 +26,7 @@ from itertools import cycle
 
 from twisted.internet import defer, reactor
 from twisted.internet.error import TimeoutError
+import IPy
 
 from nav.ipdevpoll import ContextLogger
 from nav.ipdevpoll.snmp import snmpprotocol, AgentProxy
@@ -273,6 +274,7 @@ class JobHandler(object):
         )
 
         self._create_agentproxy()
+        known_engine_id = self._get_security_engine_id()
         plugins = yield self._find_plugins()
         self._reset_timers()
         if not plugins:
@@ -348,9 +350,45 @@ class JobHandler(object):
         df.addCallback(save)
         df.addErrback(log_abort)
         df.addBoth(cleanup)
+        df.addBoth(self._update_stored_engine_id, known_engine_id)
         df.addCallbacks(log_externally_success, log_externally_failure)
         yield df
         return True
+
+    def _update_stored_engine_id(self, result, known_engine_id):
+        """Updates the stored SNMPv3 engine ID with what this job found out.
+
+        A learned ID is stored whatever the outcome of the job. A device whose jobs
+        keep failing would otherwise never get its ID stored.
+        """
+        engine_id = self._get_security_engine_id()
+        if engine_id == known_engine_id:
+            return result
+        if engine_id:
+            return self._run_in_thread_keeping(result, _store_engine_id, engine_id)
+        return result
+
+    def _get_security_engine_id(self):
+        parameters = self.netbox.snmp_parameters
+        return parameters.security_engine_id if parameters else None
+
+    def _run_in_thread_keeping(self, result, function, *args):
+        """Runs function(netbox_id, ip, *args) in a thread, then passes result on.
+
+        ip is the address the job talked to, which may since have been changed. A
+        failure of function is logged, but does not change the job's result.
+        """
+        deferred = db.run_in_thread(function, self.netbox.id, self.netbox.ip, *args)
+        deferred.addErrback(self._log_engine_id_update_failure)
+        deferred.addCallback(lambda _: result)
+        return deferred
+
+    def _log_engine_id_update_failure(self, failure):
+        self._logger.warning(
+            "Could not update the stored SNMP engine ID of %s: %s",
+            self.netbox.sysname,
+            failure.getErrorMessage(),
+        )
 
     def cancel(self):
         """Cancels a running job.
@@ -573,3 +611,16 @@ class JobHandler(object):
             pass  # this is being logged all over the place at the moment
         except Exception as error:  # noqa: BLE001
             _logger.warning("failed to log job to database: %s", error)
+
+
+def _store_engine_id(netbox_id, ip, engine_id):
+    """Stores the SNMPv3 security engine ID of a netbox's agent at ip.
+
+    Nothing is stored if the netbox's address has changed from ip in the
+    meantime. The ID would never be used, and storing it would remove the ID
+    stored for the new address.
+    """
+    netbox = manage.Netbox.objects.get(id=netbox_id)
+    if IPy.IP(netbox.ip) != IPy.IP(ip):
+        return
+    netbox.set_snmp_engine_id(engine_id, ip=ip)
