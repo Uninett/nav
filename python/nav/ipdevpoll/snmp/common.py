@@ -185,18 +185,20 @@ class SNMPParameters:
 
     @classmethod
     def factory(
-        cls, netbox: Optional[Netbox] = None, **kwargs
+        cls, netbox: Optional[Netbox] = None, *, agent_port: int = 161, **kwargs
     ) -> Optional["SNMPParameters"]:
         """Creates and returns a set of SNMP parameters based on three sources, in
         reverse order of precedence:
 
-        1. Given a Netbox, adds the parameters from its preferred SNMP profile.
+        1. Given a Netbox, adds the parameters from its preferred SNMP profile,
+           and for SNMPv3, the stored security engine ID of its agent at
+           agent_port.
         2. SNMP parameters from ipdevpoll.conf.
         3. SNMP parameters given as keyword arguments to the factory method.
 
-        Beware that this method will synchronously fetch management profiles from the
-        database using the Django ORM, and should not be called from async code
-        unless deferred to a worker thread.
+        Beware that this method will synchronously fetch management profiles and
+        engine IDs from the database using the Django ORM, and should not be called
+        from async code unless deferred to a worker thread.
 
         If the netbox argument is a Netbox without a configured SNMP profile, None will
         be returned.
@@ -210,6 +212,10 @@ class SNMPParameters:
                 )
                 # Let profile object parse its own version to an int
                 kwargs_out["version"] = profile.snmp_version
+                if profile.snmp_version == 3:
+                    kwargs_out["security_engine_id"] = _stored_engine_id(
+                        netbox, agent_port
+                    )
             else:
                 _logger.debug("%r has no snmp profile", netbox)
                 return None
@@ -269,6 +275,20 @@ class SNMPParameters:
             kwargs["cmdLineArgs"] = tuple(params)
 
         return kwargs
+
+
+def _stored_engine_id(netbox: Netbox, port: int) -> Optional[str]:
+    """Returns the stored SNMPv3 engine ID of a netbox's agent, or None.
+
+    A stored ID is only an optimisation, since net-snmp can discover the ID
+    itself. A netbox whose IP address IPy cannot parse, such as one with a host
+    mask, therefore gets None rather than an exception that stops its polling.
+    """
+    try:
+        return netbox.get_snmp_engine_id(port=port)
+    except ValueError as error:
+        _logger.debug("Could not look up the SNMP engine ID of %r: %s", netbox, error)
+        return None
 
 
 class SnmpError(Exception):
