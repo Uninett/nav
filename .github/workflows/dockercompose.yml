@@ -20,6 +20,9 @@ on:
       - '!changelog.d/**'
       - '!README.rst'
 
+permissions:
+  contents: read
+
 jobs:
   build-docker-compose:
     name: "Build docker-compose-based development environment"
