@@ -28,6 +28,8 @@ define(function (require) {
     const HEIGHT = 215;
     const COMPACT_HEIGHT = 150;
     const DAY = 24 * 60 * 60 * 1000;
+    const SELECTION_COLOR = '#595959';
+    const SELECTION_FILL = 'rgba(89, 89, 89, 0.15)';
 
 
     function createDataset(series, index) {
@@ -248,7 +250,19 @@ define(function (require) {
                         },
                     },
                     zoom: {
-                        zoom: {drag: {enabled: true}, mode: 'x', onZoomComplete: updateResetButton},
+                        zoom: {
+                            drag: {
+                                enabled: true,
+                                backgroundColor: SELECTION_FILL,
+                                borderColor: SELECTION_COLOR,
+                                borderWidth: 1,
+                                // A shorter drag, such as the small movement
+                                // in a double-click, does not zoom
+                                threshold: 10,
+                            },
+                            mode: 'x',
+                            onZoomComplete: updateResetButton,
+                        },
                         // Shift-drag pans, because a plain drag zooms. Panning needs Hammer.js.
                         pan: {enabled: true, mode: 'x', modifierKey: 'shift', onPanComplete: updateResetButton},
                         // Stops panning outside the data
