@@ -17,7 +17,7 @@
 
 import time
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import wraps
 from typing import Any, Optional
 
@@ -159,6 +159,10 @@ class SNMPParameters:
     priv_password: Optional[str] = None
     context_name: Optional[str] = None
     context_engine_id: Optional[str] = None
+    # A known security engine ID, as hex. Passing it spares net-snmp its
+    # synchronous discovery probe, which blocks the whole process. It is learned
+    # at runtime, so it must not make the scheduler see a changed netbox.
+    security_engine_id: Optional[str] = field(default=None, compare=False)
 
     # Specific to ipdevpoll-derived implementations
     throttle_delay: int = 0
@@ -260,6 +264,8 @@ class SNMPParameters:
                 params.extend(["-n", self.context_name])
             if self.context_engine_id:
                 params.extend(["-E", self.context_engine_id])
+            if self.security_engine_id:
+                params.extend(["-e", self.security_engine_id])
             kwargs["cmdLineArgs"] = tuple(params)
 
         return kwargs
