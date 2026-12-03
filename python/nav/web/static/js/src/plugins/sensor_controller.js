@@ -1,10 +1,8 @@
 define(function(require) {
 
-    var moment = require("moment");
     var CounterDisplay = require("plugins/counterdisplay");
     var JohnGauge = require("plugins/gauge");
-    var Rickshaw = require("libs/rickshaw.min");
-    var _handlebars = require("handlebars");
+    var TimeSeriesGraph = require("plugins/timeseries_graph");
 
     function SensorController($node, templates) {
         this.$node = $node;
@@ -37,14 +35,11 @@ define(function(require) {
         }
 
         var $html = this.render(templates.sensorTemplate);
-        this.graphNode = $html.find('.rs-graphnode');
-        this.graphYnode = $html.find('.rs-ynode');
+        this.graphNode = $html.find('.room-sensor-graph');
         this.currentNode = $html.find('.current');
-        this.sliderNode = $html.find('.rs-slidernode');
 
         this.addDashboardListener($html);
 
-        this.detailTemplate = templates.detailsTemplate;
         this.counterTemplate = templates.counterTemplate;
 
         this.update();
@@ -95,17 +90,13 @@ define(function(require) {
             var self = this;
             $.getJSON(this.url, function (data) {
                 if (data && data.length) {
-                    var datapoints = data[0].datapoints.map(function (point) {
-                        return {
-                            x: point[1],
-                            y: point[0]
-                        };
-                    });
-                    var last = datapoints[datapoints.length - 1].y || datapoints[datapoints.length - 2].y;
+                    // Graphite gives [value, timestamp] pairs
+                    var datapoints = data[0].datapoints;
+                    var last = datapoints[datapoints.length - 1][0] || datapoints[datapoints.length - 2][0];
 
                     self.updateCurrent(last);
                     if (self.showGraph) {
-                        self.updateGraph(datapoints);
+                        self.updateGraph(data);
                     }
                 }
             });
@@ -132,69 +123,19 @@ define(function(require) {
                 return new CounterDisplay(this.counterTemplate, this.currentNode.prop('id'), 9999, this.unit);
             }
         },
-        updateGraph: function (values) {
-            if (!this.graph) {
-                this.graph = this.createGraph(values);
-            } else {
-                this.graph.series[0].data = values;
-                this.graph.render();
+        /**
+         * Draws the graph the first time. After that, it only replaces the
+         * data, so that the zoom and an open tooltip are kept.
+         */
+        updateGraph: function (data) {
+            if (this.graph) {
+                this.graph.update(data);
+                return;
             }
-        },
-        createGraph: function (values) {
-            var graph = new Rickshaw.Graph({
-                element: this.graphNode.get(0),
-                width: 230,
-                height: 100,
-                renderer: 'line',
-                min: 'auto',
-                series: [{
-                    color: 'steelblue',
-                    data: values,
-                    name: this.sensorname
-                }]
-            });
-            // Time formatter for the x-axis
-            var unit_formatter = {
-                name: '6 hours',
-                seconds: 3600 * 6,
-                formatter: function (d) {
-                    return moment(d).format('HH:mm');
-                }
-            };
-            var x_axis = new Rickshaw.Graph.Axis.Time({
-                graph: graph,
-                timeUnit: unit_formatter
-            });
-            var y_axis = new Rickshaw.Graph.Axis.Y({
-                graph: graph,
-                orientation: 'left',
-                element: this.graphYnode.get(0),
-                ticks: 4
-            });
-            // Enables details on hover.
-            var self = this;
-            var hoverDetail = new Rickshaw.Graph.HoverDetail({
-                graph: graph,
-                formatter: function (series, x, y) {
-                    var date = moment(new Date(x * 1000)).format('DD-MM-YYYY HH:mm');
-                    return self.detailTemplate({
-                        color: series.color,
-                        name: series.name,
-                        date: date,
-                        number: +y.toFixed(2)
-                    });
-                }
-            });
-
-            graph.render();
-            // The slider initialises asynchronously, so it must be created
-            // after the first render to avoid being updated before it exists
-            var slider = new Rickshaw.Graph.RangeSlider({
-                graph: graph,
-                element: this.sliderNode.get(0)
-            });
-
-            return graph;
+            // The alias in the Graphite URL cannot hold characters such as
+            // "ø", so the series gets the sensor name from the page instead
+            data[0].target = this.sensorname;
+            this.graph = new TimeSeriesGraph(this.graphNode.get(0), data, this.url, 'auto', {compact: true});
         }
     };
 

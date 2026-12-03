@@ -12,7 +12,8 @@
  * - minValue: undefined to start the Y axis at 0, or 'auto' to fit the data.
  * - options: {compact: true} for a small graph, such as a sensor graph
  *
- * Returns {chart, destroy()}. destroy() also empties the container.
+ * Returns {chart, update(data), destroy()}. update() replaces the data of
+ * each series and keeps the zoom. destroy() also empties the container.
  */
 define(function (require) {
 
@@ -32,6 +33,12 @@ define(function (require) {
     const SELECTION_FILL = 'rgba(89, 89, 89, 0.15)';
 
 
+    /** Converts Graphite's [value, seconds] pairs to Chart.js points */
+    function toPoints(series) {
+        return series.datapoints.map(([value, timestamp]) => ({x: timestamp * 1000, y: value}));
+    }
+
+
     function createDataset(series, index) {
         const {name, meta} = GraphUtils.parseSeriesMeta(series.target);
         const color = meta.color || GraphUtils.palette[index % GraphUtils.palette.length];
@@ -39,7 +46,7 @@ define(function (require) {
         const fillColor = isArea ? GraphUtils.withAlpha(color, 0.3) : color;
         return {
             label: GraphUtils.displayName(name),
-            data: series.datapoints.map(([value, timestamp]) => ({x: timestamp * 1000, y: value})),
+            data: toPoints(series),
             borderColor: color,
             backgroundColor: fillColor,
             stack: isArea ? 'areas' : `line ${index}`,
@@ -288,6 +295,17 @@ define(function (require) {
 
         const graph = {
             chart: chart,
+            /**
+             * Replaces the data without drawing the graph again, so that the
+             * zoom, an open tooltip and a drag in progress are kept. The data
+             * must have the same series, in the same order, as before.
+             */
+            update(newData) {
+                newData.forEach((series, index) => {
+                    chart.data.datasets[index].data = toPoints(series);
+                });
+                chart.update('none');
+            },
             destroy() {
                 canvas.removeEventListener('dblclick', resetZoom);
                 chart.destroy();
