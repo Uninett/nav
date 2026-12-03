@@ -2,12 +2,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from nav.ipdevpoll.snmp.common import SNMPParameters
+from twisted.internet import defer
+
+from nav.ipdevpoll.snmp.common import AgentProxyMixIn, SNMPParameters
 from nav.Snmp.defines import AuthenticationProtocol, PrivacyProtocol, SecurityLevel
 from nav.models.manage import ManagementProfile
 
 
 ENGINE_ID = "80000a4c010a000001"
+ENGINE_ID_BYTES = bytes.fromhex(ENGINE_ID)
 
 
 class TestSNMPParameters:
@@ -128,6 +131,70 @@ class TestSNMPParametersFactory:
         params = SNMPParameters.factory(mock_netbox)
         mock_netbox.get_snmp_engine_id.assert_not_called()
         assert params.security_engine_id is None
+
+
+class TestAgentProxyMixInLearnsEngineId:
+    def test_when_snmpv3_request_succeeds_then_it_should_record_the_engine_id(
+        self, snmpv3_params
+    ):
+        proxy = _ProxyWithFakeSession(snmpv3_params, engine_id=ENGINE_ID_BYTES)
+        proxy._get([(1, 3, 6, 1, 2, 1, 1, 5, 0)])
+        assert snmpv3_params.security_engine_id == ENGINE_ID
+
+    def test_when_session_reports_no_engine_id_then_it_should_record_nothing(
+        self, snmpv3_params
+    ):
+        proxy = _ProxyWithFakeSession(snmpv3_params, engine_id=None)
+        proxy._get([(1, 3, 6, 1, 2, 1, 1, 5, 0)])
+        assert snmpv3_params.security_engine_id is None
+
+    def test_when_an_engine_id_is_already_known_then_it_should_keep_it(
+        self, snmpv3_params
+    ):
+        snmpv3_params.security_engine_id = "80000a4c010a000099"
+        proxy = _ProxyWithFakeSession(snmpv3_params, engine_id=ENGINE_ID_BYTES)
+        proxy._walk((1, 3, 6, 1, 2, 1, 1))
+        assert snmpv3_params.security_engine_id == "80000a4c010a000099"
+
+    def test_when_request_fails_then_it_should_not_record_anything(self, snmpv3_params):
+        proxy = _ProxyWithFakeSession(
+            snmpv3_params, engine_id=ENGINE_ID_BYTES, fail=True
+        )
+        proxy._getbulk(0, 10, [(1, 3, 6, 1, 2, 1, 2, 2)]).addErrback(lambda _: None)
+        assert snmpv3_params.security_engine_id is None
+
+    def test_when_using_snmpv2c_then_it_should_not_record_anything(self):
+        params = SNMPParameters(version=2)
+        proxy = _ProxyWithFakeSession(params, engine_id=ENGINE_ID_BYTES)
+        proxy._get([(1, 3, 6, 1, 2, 1, 1, 5, 0)])
+        assert params.security_engine_id is None
+
+
+class _FakeAgentProxy:
+    """Stands in for pynetsnmp's AgentProxy underneath AgentProxyMixIn"""
+
+    def __init__(self, *args, engine_id=None, fail=False, **kwargs):
+        self.security_engine_id = engine_id
+        self._fail = fail
+
+    def _get(self, *args, **kwargs):
+        return self._respond()
+
+    def _walk(self, *args, **kwargs):
+        return self._respond()
+
+    def _getbulk(self, *args, **kwargs):
+        return self._respond()
+
+    def _respond(self):
+        if self._fail:
+            return defer.fail(TimeoutError())
+        return defer.succeed([])
+
+
+class _ProxyWithFakeSession(AgentProxyMixIn, _FakeAgentProxy):
+    def __init__(self, snmp_parameters, **kwargs):
+        super().__init__(snmp_parameters=snmp_parameters, **kwargs)
 
 
 def _netbox_with_profile(profile):
