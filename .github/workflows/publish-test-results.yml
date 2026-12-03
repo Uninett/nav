@@ -29,7 +29,7 @@ jobs:
            done
 
       - name: "Publish test results"
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@v2.26.0
         with:
           commit: ${{ github.event.workflow_run.head_sha }}
           check_name: "Test results"
