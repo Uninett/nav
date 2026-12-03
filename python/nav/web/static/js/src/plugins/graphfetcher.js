@@ -262,6 +262,8 @@ define([
             const status = document.createElement('p');
             status.className = 'nav-graph-status';
             status.setAttribute('role', 'status');
+            // Lets the Try again button move focus here when it goes away
+            status.tabIndex = -1;
             container.before(frame);
             frame.append(container, status);
             return status;
@@ -284,7 +286,10 @@ define([
             }, LOADING_DELAY);
         },
 
-        /** Removes the graph, which would show the wrong data, and shows an error */
+        /**
+         * Removes the graph, which would show the wrong data, and shows an
+         * error with a button that loads the data again
+         */
         showError: function () {
             clearTimeout(this.loadingTimer);
             this.graph?.destroy();
@@ -292,8 +297,16 @@ define([
             const icon = document.createElement('i');
             icon.className = 'fa fa-exclamation-triangle';
             icon.setAttribute('aria-hidden', 'true');
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'tiny secondary nav-graph-retry';
+            retry.textContent = 'Try again';
+            retry.addEventListener('click', () => {
+                this.status.focus();
+                this.loadGraph();
+            });
             this.status.classList.add('nav-graph-status-error');
-            this.status.replaceChildren(icon, 'Could not load graph data');
+            this.status.replaceChildren(icon, 'Could not load graph data', retry);
             this.graphContainer.removeAttribute('aria-busy');
         },
 
