@@ -9,5 +9,5 @@ jobs:
     runs-on: ubuntu-latest
     name: Lint Python
     steps:
-    - uses: actions/checkout@v7
-    - uses: astral-sh/ruff-action@v3
+    - uses: actions/checkout@v7.0.1
+    - uses: astral-sh/ruff-action@v4.1.0
