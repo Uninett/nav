@@ -7,6 +7,9 @@ from nav.Snmp.defines import AuthenticationProtocol, PrivacyProtocol, SecurityLe
 from nav.models.manage import ManagementProfile
 
 
+ENGINE_ID = "80000a4c010a000001"
+
+
 class TestSNMPParameters:
     def test_when_instantiated_with_no_arguments_it_should_not_complain(self):
         assert SNMPParameters()
@@ -18,6 +21,13 @@ class TestSNMPParameters:
     def test_when_auth_protocol_is_given_as_string_it_should_be_convert_to_enum(self):
         param = SNMPParameters(auth_protocol="MD5")
         assert param.auth_protocol == AuthenticationProtocol.MD5
+
+    def test_when_only_security_engine_id_differs_then_parameters_should_be_equal(
+        self,
+    ):
+        assert SNMPParameters(version=3) == SNMPParameters(
+            version=3, security_engine_id=ENGINE_ID
+        )
 
     def test_when_priv_protocol_is_given_as_string_it_should_be_convert_to_enum(self):
         param = SNMPParameters(priv_protocol="AES")
@@ -62,6 +72,20 @@ class TestSNMPParametersAsAgentProxyArgs:
         args = " ".join(kwargs["cmdLineArgs"])
         assert "-n" not in args
         assert "-E" not in args
+
+    def test_when_security_engine_id_is_set_then_it_should_pass_it_with_e(
+        self, snmpv3_params
+    ):
+        snmpv3_params.security_engine_id = ENGINE_ID
+        kwargs = snmpv3_params.as_agentproxy_args()
+        args = " ".join(kwargs["cmdLineArgs"])
+        assert f"-e {ENGINE_ID}" in args
+
+    def test_when_security_engine_id_is_not_set_then_it_should_not_pass_e(
+        self, snmpv3_params
+    ):
+        kwargs = snmpv3_params.as_agentproxy_args()
+        assert "-e" not in kwargs["cmdLineArgs"]
 
 
 class TestSNMPParametersFactory:
