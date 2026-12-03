@@ -33,7 +33,7 @@ import IPy
 from django.conf import settings
 from django.contrib.postgres.fields import HStoreField
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models import JSONField, Q
 from django.db.models.expressions import RawSQL
 from django.urls import reverse
@@ -61,6 +61,9 @@ import nav.dhcpstats.graph
 
 
 _logger = logging.getLogger(__name__)
+
+# The NetboxInfo key for SNMPv3 security engine IDs, one row per agent address
+SNMP_ENGINE_ID_KEY = "snmp_engine_id"
 
 #######################################################################
 ### Netbox-related models
@@ -489,6 +492,78 @@ class Netbox(models.Model):
             return self.info_set.get(variable='function').value
         except NetboxInfo.DoesNotExist:
             return None
+
+    def get_snmp_engine_id(
+        self, *, port: int = 161, ip: Optional[str] = None
+    ) -> Optional[str]:
+        """Returns the stored SNMPv3 security engine ID of an SNMP agent, as hex.
+
+        The agent is at ip and port, where ip defaults to this netbox's address.
+        Returns None if no ID is stored for that agent.
+        """
+        info = self.info_set.filter(
+            key=SNMP_ENGINE_ID_KEY, variable=self._snmp_agent_address(ip, port)
+        ).first()
+        return info.value if info else None
+
+    @transaction.atomic
+    def set_snmp_engine_id(
+        self, engine_id: str, *, port: int = 161, ip: Optional[str] = None
+    ) -> None:
+        """Stores the SNMPv3 security engine ID of an SNMP agent of this netbox.
+
+        engine_id is hex, and must be 5 to 32 octets long (RFC 3411). ip defaults
+        to this netbox's address.
+
+        IDs stored for any other IP address are removed, so only pass an ip that
+        is still this netbox's address.
+        """
+        engine_id = _validated_engine_id(engine_id)
+        ip = self._snmp_agent_ip(ip)
+        self.info_set.filter(key=SNMP_ENGINE_ID_KEY).exclude(
+            variable__startswith=f"[{ip}]:"
+        ).delete()
+        # An upsert, since several jobs may discover the same agent at once
+        NetboxInfo.objects.bulk_create(
+            [
+                NetboxInfo(
+                    netbox=self,
+                    key=SNMP_ENGINE_ID_KEY,
+                    variable=self._snmp_agent_address(ip, port),
+                    value=engine_id,
+                )
+            ],
+            update_conflicts=True,
+            unique_fields=["netbox", "key", "variable"],
+            update_fields=["value"],
+        )
+
+    def delete_snmp_engine_id(
+        self,
+        engine_id: Optional[str] = None,
+        *,
+        port: int = 161,
+        ip: Optional[str] = None,
+    ) -> None:
+        """Forgets the stored SNMPv3 security engine ID of an SNMP agent.
+
+        If engine_id is given, it is forgotten only if it is still the stored one,
+        so that a newer ID stored in the meantime survives. A malformed engine_id
+        raises ValueError.
+        """
+        rows = self.info_set.filter(
+            key=SNMP_ENGINE_ID_KEY, variable=self._snmp_agent_address(ip, port)
+        )
+        if engine_id:
+            rows = rows.filter(value=_validated_engine_id(engine_id))
+        rows.delete()
+
+    def _snmp_agent_address(self, ip: Optional[str], port: int) -> str:
+        return f"[{self._snmp_agent_ip(ip)}]:{port}"
+
+    def _snmp_agent_ip(self, ip: Optional[str]) -> str:
+        """Returns ip, or this netbox's address, in canonical text form"""
+        return str(IPy.IP(ip or self.ip))
 
     def get_prefix(self):
         """Returns the prefix address for this netbox' IP address."""
@@ -3294,3 +3369,15 @@ class POEPort(models.Model):
             )
         ]
         ordering = ('index',)
+
+
+def _validated_engine_id(engine_id: str) -> str:
+    """Returns an SNMP engine ID as lowercase hex.
+
+    Raises ValueError if engine_id is not hex, or not 5 to 32 octets long, as
+    RFC 3411 requires. net-snmp refuses such IDs when a session is opened.
+    """
+    octets = bytes.fromhex(engine_id)
+    if not 5 <= len(octets) <= 32:
+        raise ValueError(f"An SNMP engine ID is 5 to 32 octets, not {len(octets)}")
+    return octets.hex()
