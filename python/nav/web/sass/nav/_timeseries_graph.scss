@@ -49,6 +49,12 @@
     &:not(:empty) {
         animation: nav-graph-status-in .15s;
     }
+
+    // The status only takes focus to keep it near the graph after Try
+    // again. It is not a control, so it needs no focus ring.
+    &:focus {
+        outline: none;
+    }
 }
 
 @keyframes nav-graph-status-in {
@@ -59,6 +65,12 @@
 
 .nav-graph-status-error {
     color: #b30000;
+}
+
+.nav-graph-retry {
+    margin: 0 0 0 .4em;
+    // The status lets clicks through, but this button needs them
+    pointer-events: auto;
 }
 
 /*
