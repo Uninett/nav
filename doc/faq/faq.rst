@@ -93,6 +93,27 @@ that it doesn't have a BRIDGE-MIB instance for.
 Unfortunately, if NAV tries to query a VLAN that has no BRIDGE-MIB instance,
 the switch will log this as an SNMP authentication failure.
 
+.. index::
+   single: SNMPv3; engine ID
+
+.. _faq-snmpv3-flapping:
+
+Why do my SNMPv3 devices time out and keep flapping between up and down?
+-------------------------------------------------------------------------
+
+Check that every device has its own SNMPv3 engine ID. If several devices share
+one, typically because the engine ID was set explicitly in a configuration
+template, NAV cannot tell their SNMP responses apart. The Net-SNMP library NAV
+uses keeps track of SNMPv3 agents by their engine IDs. This leads to spurious
+timeouts and ``snmpAgentState`` alerts that keep flapping (see `issue #2884
+<https://github.com/Uninett/nav/issues/2884>`_).
+
+To see a device's engine ID, run this on the NAV server:
+
+.. code-block:: console
+
+  $ snmpget $(navsnmp switch.example.org) SNMP-FRAMEWORK-MIB::snmpEngineID.0
+
 I added a new IP Device using SeedDB, but nothing happens. Why?
 ---------------------------------------------------------------
 
