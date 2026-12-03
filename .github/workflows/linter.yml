@@ -11,5 +11,3 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - uses: astral-sh/ruff-action@v3
-      with:
-        version: "0.17.0"
