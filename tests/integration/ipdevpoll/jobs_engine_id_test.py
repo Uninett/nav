@@ -13,6 +13,7 @@
 # You should have received a copy of the GNU General Public License along with
 # NAV. If not, see <http://www.gnu.org/licenses/>.
 #
+from contextlib import suppress
 from unittest.mock import Mock
 
 import pytest
@@ -21,13 +22,15 @@ from twisted.internet import defer
 
 from nav.ipdevpoll import Plugin
 from nav.ipdevpoll import db, jobs
-from nav.ipdevpoll.jobs import AbortedJobError, JobHandler
+from nav.ipdevpoll.jobs import AbortedJobError, JobHandler, SuggestedReschedule
 from nav.ipdevpoll.plugins import plugin_registry
+from nav.ipdevpoll.snmp import UnknownEngineIDError
 from nav.models.manage import ManagementProfile, Netbox, NetboxProfile
 
 LEARNED_ENGINE_ID = "80000a4c010a000001"
 NEW_IP = "127.0.0.2"
 NEW_IP_ENGINE_ID = "80000a4c010a000002"
+STALE_ENGINE_ID = "80000a4c010a0000ff"
 
 # These tests commit to the database instead of using the db fixture: the job
 # reads and writes in worker threads, whose connections cannot see uncommitted
@@ -69,6 +72,7 @@ class TestJobHandlerStoresLearnedEngineId:
         monkeypatch.setattr(jobs, "_store_engine_id", store)
         await job_with_plugin(localhost_with_engine_id, _DoesNothing).run()
         store.assert_not_called()
+        assert _stored_engine_id(localhost_with_engine_id) == LEARNED_ENGINE_ID
 
     @pytest.mark.twisted
     @pytest_twisted.ensureDeferred
@@ -96,6 +100,47 @@ class TestJobHandlerStoresLearnedEngineId:
         assert _stored_engine_id(snmpv3_localhost) == NEW_IP_ENGINE_ID
 
 
+class TestJobHandlerForgetsStaleEngineId:
+    @pytest.mark.twisted
+    @pytest_twisted.ensureDeferred
+    async def test_when_agent_rejects_the_engine_id_then_the_job_should_ask_to_be_rescheduled(  # noqa: E501
+        self, localhost_with_stale_engine_id, job_with_plugin
+    ):
+        job = job_with_plugin(localhost_with_stale_engine_id, _RejectsEngineId)
+        with pytest.raises(SuggestedReschedule):
+            await job.run()
+
+    @pytest.mark.twisted
+    @pytest_twisted.ensureDeferred
+    async def test_when_agent_rejects_the_engine_id_then_it_should_forget_it(
+        self, localhost_with_stale_engine_id, job_with_plugin
+    ):
+        job = job_with_plugin(localhost_with_stale_engine_id, _RejectsEngineId)
+        with suppress(SuggestedReschedule):
+            await job.run()
+        assert _stored_engine_id(localhost_with_stale_engine_id) is None
+
+    @pytest.mark.twisted
+    @pytest_twisted.ensureDeferred
+    async def test_when_a_plugin_clears_the_engine_id_then_it_should_forget_it(
+        self, localhost_with_stale_engine_id, job_with_plugin
+    ):
+        await job_with_plugin(localhost_with_stale_engine_id, _ClearsEngineId).run()
+        assert _stored_engine_id(localhost_with_stale_engine_id) is None
+
+    @pytest.mark.twisted
+    @pytest_twisted.ensureDeferred
+    async def test_when_another_job_stored_a_new_engine_id_then_it_should_keep_it(
+        self, localhost_with_stale_engine_id, job_with_plugin
+    ):
+        job = job_with_plugin(
+            localhost_with_stale_engine_id, _RejectsEngineIdAfterAnotherJobLearned
+        )
+        with suppress(SuggestedReschedule):
+            await job.run()
+        assert _stored_engine_id(localhost_with_stale_engine_id) == LEARNED_ENGINE_ID
+
+
 @pytest.fixture
 def job_with_plugin(monkeypatch):
     """Returns a function that creates a job running only the given plugin class"""
@@ -114,6 +159,12 @@ def job_with_plugin(monkeypatch):
 @pytest.fixture
 def localhost_with_engine_id(snmpv3_localhost):
     snmpv3_localhost.set_snmp_engine_id(LEARNED_ENGINE_ID)
+    yield snmpv3_localhost
+
+
+@pytest.fixture
+def localhost_with_stale_engine_id(snmpv3_localhost):
+    snmpv3_localhost.set_snmp_engine_id(STALE_ENGINE_ID)
     yield snmpv3_localhost
 
 
@@ -181,3 +232,35 @@ def _change_ip_and_store_engine_id(netbox_id):
     netbox.ip = NEW_IP
     netbox.save()
     netbox.set_snmp_engine_id(NEW_IP_ENGINE_ID)
+
+
+class _RejectsEngineId(Plugin):
+    """Fails like a request with a stored engine ID the agent does not recognise"""
+
+    def handle(self):
+        return defer.maybeDeferred(_reject_engine_id)
+
+
+class _ClearsEngineId(Plugin):
+    """Does what a plugin does when it finds the engine ID stale"""
+
+    def handle(self):
+        self.netbox.snmp_parameters.security_engine_id = None
+        return defer.succeed(None)
+
+
+class _RejectsEngineIdAfterAnotherJobLearned(Plugin):
+    """Lets another job store a new engine ID, then fails like _RejectsEngineId"""
+
+    def handle(self):
+        deferred = db.run_in_thread(_store_learned_engine_id, self.netbox.id)
+        deferred.addCallback(_reject_engine_id)
+        return deferred
+
+
+def _reject_engine_id(_result=None):
+    raise UnknownEngineIDError("unknown security engine ID")
+
+
+def _store_learned_engine_id(netbox_id):
+    Netbox.objects.get(id=netbox_id).set_snmp_engine_id(LEARNED_ENGINE_ID)

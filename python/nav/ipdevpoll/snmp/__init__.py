@@ -20,7 +20,11 @@ try:
 except ImportError:
     raise ImportError("No supported SNMP backend was found")
 else:
-    from nav.ipdevpoll.snmp.pynetsnmp import AgentProxy, snmpprotocol
+    from nav.ipdevpoll.snmp.pynetsnmp import (
+        AgentProxy,
+        snmpprotocol,
+        UnknownEngineIDError,
+    )
 
 from .common import SnmpError
 
@@ -28,4 +32,5 @@ __all__ = [
     "AgentProxy",
     "snmpprotocol",
     "SnmpError",
+    "UnknownEngineIDError",
 ]
