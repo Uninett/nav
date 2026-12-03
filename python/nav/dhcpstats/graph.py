@@ -31,7 +31,7 @@ def fetch_graph_urls_for_prefixes(prefixes: list[IPy.IP]) -> list[str]:
     IP addresses that intersect with one or more of the given prefixes.
 
     Each returned Graphite URL points to JSON graph data and can be supplied
-    directly to NAV's JavaScript RickshawGraph function.
+    directly to NAV's time series graph (`plugins/timeseries_graph`).
     """
     if not prefixes:
         return []

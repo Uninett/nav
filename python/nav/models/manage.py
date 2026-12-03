@@ -1646,8 +1646,8 @@ class Vlan(models.Model):
         """Creates a graph url for the given family with all prefixes stacked"""
         assert family in [4, 6]
         prefixes = self.prefixes.extra(where=["family(netaddr)=%s" % family])
-        # Put metainformation in the alias so that Rickshaw can pick it up and
-        # know how to draw the series.
+        # Put metainformation in the alias so that NAV's time series graph
+        # (plugins/timeseries_graph) knows how to draw the series.
         series = [
             "alias({}, 'renderer=area;;{}')".format(
                 metric_path_for_prefix(prefix.net_address, 'ip_count'),

@@ -10,38 +10,6 @@ define([], () => {
         '#CC79A7', '#56B4E9', '#F0E442', '#000000'
     ];
 
-    // Rickshaw-only, removed together with Rickshaw
-    /**
-     * Create the series objects containing meta info about the series and
-     * the datapoints formatted correctly.
-     */
-    function createSeries(data) {
-        var palette = new Rickshaw.Color.Palette({scheme: 'munin'});
-
-        return data.map(function (series, index) {
-            return {
-                key: index,
-                name: series.target,
-                color: palette.color(),
-                data: series.datapoints.map(convertToRickshaw)
-            };
-        });
-    }
-
-
-    // Rickshaw-only, removed together with Rickshaw
-    /**
-     * Rickshaw demands  {x: timestamp, y: value}
-     * Graphite delivers [value, timestamp]
-     */
-    function convertToRickshaw(dataPoint) {
-        return {
-            x: dataPoint[1],
-            y: dataPoint[0]
-        };
-    }
-
-
     /**
      * Remove all function calls from a string. We do it recursively starting
      * at the innermost one
@@ -94,7 +62,7 @@ define([], () => {
         else { return value.toFixed(precision); }
     }
 
-    // Replaces Rickshaw's builtin formatKMBT for tick formatting (as the B makes no sense)
+    /** Formats a Y axis tick with an SI prefix: 1500 is "1.5K", and 1e9 is "1G" */
     function formatKMGT(y) {
         const absY = Math.abs(y);
         if (absY >= 1e12) { return y / 1e12 + "T"; }
@@ -123,17 +91,6 @@ define([], () => {
         // An SI prefix joins the unit: "4.20 M" + "bits/s" is "4.20 Mbits/s"
         return /[a-zµ]$/i.test(number) ? number + unit : `${number} ${unit}`;
     }
-
-    // Rickshaw-only, removed together with Rickshaw
-    function resizeGraph(graph) {
-        var boundingRect = graph.element.getBoundingClientRect();
-        graph.configure({
-            width: boundingRect.width,
-            height: boundingRect.height
-        });
-        graph.render();
-    }
-
 
     /**
      * The backend can put metadata in front of a series name in the Graphite
@@ -193,9 +150,6 @@ define([], () => {
         siNumbers,
         formatKMGT,
         formatValue,
-        createSeries,
-        convertToRickshaw,
-        resizeGraph
     };
 
 });

@@ -366,16 +366,17 @@ def aliased_series(series_list: str, name: str, **meta: str) -> str:
 
     Supported keyword arguments:
     :param color: the css color of the graph
-    :param renderer: Rickshaw graph renderer to use; one of "area", "stack",
-                     "bar", "line", or "scatterplot"
+    :param renderer: "area" draws the series as a stacked area; anything else
+                     draws a line
     """
     tmpl = "alias({series_list}, '{name}')"
     if len(meta) > 0:
         # note how key-value pairs from the meta-dict is added in a quite
-        # special way to the resulting name; NAV's custom JavaScript Rickshaw
-        # graph constructor reconstructs the meta-dict and strips it away from
-        # the resulting name before it is displayed. It then uses the meta-dict
-        # to customize the graph, such as adding a specific color attribute
+        # special way to the resulting name; NAV's time series graph
+        # (plugins/timeseries_graph) reconstructs the meta-dict and strips it
+        # away from the resulting name before it is displayed. It then uses
+        # the meta-dict to customize the graph, such as adding a specific
+        # color attribute
         name = ";;".join(f"{key}={val}" for key, val in meta.items()) + ";;" + name
     return tmpl.format(series_list=series_list, name=name)
 

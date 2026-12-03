@@ -1,26 +1,6 @@
 /** Tests regarding graphs */
 define(['graph-utils'], function (GraphUtils) {
 
-    describe("convertToRickshaw", function () {
-        var timestamp = 1457425529;
-        var value = 3;
-        var datapoint = [value, timestamp];
-        var result = GraphUtils.convertToRickshaw(datapoint);
-
-        it("should return an object with an x and y member", function () {
-            assert.notStrictEqual(typeof result.x, 'undefined',
-                'returned object has no x-member');
-            assert.notStrictEqual(typeof result.y, 'undefined',
-                'returned object has no y-member');
-        });
-        it("should set x to be the timestamp", function () {
-            assert.strictEqual(result.x, timestamp);
-        });
-        it("should set y to be the value", function () {
-            assert.strictEqual(result.y, value);
-        });
-    });
-
     describe("filterFunctionCalls", function () {
         var singleCall = "keepLastValue(nav.devices.buick_lab_uninett_no.ipdevpoll.1minstats.runtime)";
         var singleCallWithArguments = 'scale(nav.devices.buick_lab_uninett_no.system.sysuptime, 0.00000011574074074074)';
