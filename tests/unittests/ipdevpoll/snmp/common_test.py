@@ -93,11 +93,47 @@ class TestSNMPParametersFactory:
     def test_snmp_v2_profile_should_be_parsed_without_error(
         self, snmpv2c_profile, version_value
     ):
-        mock_netbox = Mock()
-        mock_netbox.get_preferred_snmp_management_profile.return_value = snmpv2c_profile
+        mock_netbox = _netbox_with_profile(snmpv2c_profile)
         snmpv2c_profile.configuration["version"] = version_value
         params = SNMPParameters.factory(mock_netbox)
         assert params.version == 2
+
+    def test_when_profile_is_snmpv3_then_it_should_load_the_stored_engine_id(
+        self, snmpv3_profile
+    ):
+        mock_netbox = _netbox_with_profile(snmpv3_profile)
+        mock_netbox.get_snmp_engine_id.return_value = ENGINE_ID
+        params = SNMPParameters.factory(mock_netbox)
+        assert params.security_engine_id == ENGINE_ID
+
+    def test_when_agent_port_is_given_then_it_should_load_the_engine_id_for_it(
+        self, snmpv3_profile
+    ):
+        mock_netbox = _netbox_with_profile(snmpv3_profile)
+        SNMPParameters.factory(mock_netbox, agent_port=1161)
+        mock_netbox.get_snmp_engine_id.assert_called_once_with(port=1161)
+
+    def test_when_engine_id_cannot_be_read_then_it_should_leave_it_unset(
+        self, snmpv3_profile
+    ):
+        mock_netbox = _netbox_with_profile(snmpv3_profile)
+        mock_netbox.get_snmp_engine_id.side_effect = ValueError("bad address")
+        params = SNMPParameters.factory(mock_netbox)
+        assert params.security_engine_id is None
+
+    def test_when_profile_is_snmpv2c_then_it_should_not_look_for_an_engine_id(
+        self, snmpv2c_profile
+    ):
+        mock_netbox = _netbox_with_profile(snmpv2c_profile)
+        params = SNMPParameters.factory(mock_netbox)
+        mock_netbox.get_snmp_engine_id.assert_not_called()
+        assert params.security_engine_id is None
+
+
+def _netbox_with_profile(profile):
+    netbox = Mock()
+    netbox.get_preferred_snmp_management_profile.return_value = profile
+    return netbox
 
 
 @pytest.fixture
@@ -138,6 +174,22 @@ def snmpv2c_profile():
             "version": "2c",
             "community": "private",
             "write": True,
+        },
+    )
+    yield profile
+
+
+@pytest.fixture
+def snmpv3_profile():
+    profile = ManagementProfile(
+        protocol=ManagementProfile.PROTOCOL_SNMPV3,
+        configuration={
+            "sec_level": "authPriv",
+            "sec_name": "foobar",
+            "auth_protocol": "SHA",
+            "auth_password": "secret",
+            "priv_protocol": "AES",
+            "priv_password": "secret2",
         },
     )
     yield profile
