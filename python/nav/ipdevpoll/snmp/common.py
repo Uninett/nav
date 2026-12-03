@@ -72,6 +72,15 @@ def throttled(func):
     return wraps(func)(_wrapper)
 
 
+def learns_engine_id(func):
+    """Decorator for AgentProxyMixIn request methods to learn the engine ID"""
+
+    def _wrapper(self, *args, **kwargs):
+        return func(self, *args, **kwargs).addCallback(self._learn_engine_id)
+
+    return wraps(func)(_wrapper)
+
+
 class AgentProxyMixIn(object):
     """Common AgentProxy mix-in class.
 
@@ -120,16 +129,38 @@ class AgentProxyMixIn(object):
         return super(AgentProxyMixIn, self).getTable(*args, **kwargs)
 
     @throttled
+    @learns_engine_id
     def _get(self, *args, **kwargs):
         return super(AgentProxyMixIn, self)._get(*args, **kwargs)
 
     @throttled
+    @learns_engine_id
     def _walk(self, *args, **kwargs):
         return super(AgentProxyMixIn, self)._walk(*args, **kwargs)
 
     @throttled
+    @learns_engine_id
     def _getbulk(self, *args, **kwargs):
         return super(AgentProxyMixIn, self)._getbulk(*args, **kwargs)
+
+    def _learn_engine_id(self, result):
+        """Records the security engine ID net-snmp discovered for an SNMPv3 session.
+
+        The ID is set on this proxy's SNMPParameters, which are shared with the job
+        that created the proxy. Proxies created later in the same job, such as those
+        for per-VLAN contexts, then pass it with -e and skip the discovery probe.
+
+        Only called on success: an authenticated response proves the ID, while the
+        discovery report itself is not authenticated. With noAuthNoPriv, nothing
+        is authenticated, so the ID is unproven. A wrong one is forgotten later.
+        """
+        parameters = self.snmp_parameters
+        if parameters.version != 3 or parameters.security_engine_id:
+            return result
+        engine_id = self.security_engine_id
+        if engine_id:
+            parameters.security_engine_id = engine_id.hex()
+        return result
 
 
 @dataclass
