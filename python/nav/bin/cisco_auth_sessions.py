@@ -300,7 +300,7 @@ def device(devicestring):
 
 def _create_agentproxy(netbox, port, timeout=TIMEOUT):
     """Create SNMP AgentProxy for the given netbox"""
-    params = SNMPParameters.factory(netbox, timeout=timeout)
+    params = SNMPParameters.factory(netbox, agent_port=port, timeout=timeout)
     if not params:
         return
 
