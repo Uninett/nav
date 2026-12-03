@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: docker compose build
         run: |
@@ -51,7 +51,7 @@ jobs:
       - name: Send GitHub Action trigger data to Slack workflow
         id: slack
         if: ${{ failure() && steps.slack-secret-check.outputs.slack_available == 'true' }}
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           payload: |
             {
