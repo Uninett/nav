@@ -86,6 +86,27 @@ This grants the SNMPv3 group ``mygroup`` access to all contexts starting with
    If you notice missing data after switching from SNMPv2c to SNMPv3, check your
    switch's SNMPv3 context access configuration.
 
+.. index::
+   single: SNMPv3; engine ID
+
+.. _snmpv3-engine-ids:
+
+SNMPv3 engine IDs
+~~~~~~~~~~~~~~~~~
+
+Every SNMPv3 agent has an *engine ID* that identifies it.
+
+.. warning::
+
+   Every SNMPv3 agent must have a unique engine ID. Most devices derive one
+   automatically, for example from a MAC address. Some configurations set the
+   engine ID explicitly, though, and copying such a configuration to many
+   devices gives them all the same ID. NAV cannot tell such devices apart, which
+   leads to spurious timeouts and flapping ``snmpAgentState`` alerts.
+
+If NAV has trouble reaching your SNMPv3 devices, see the FAQ entry
+:ref:`faq-snmpv3-flapping`.
+
 NAPALM
 ------
 
