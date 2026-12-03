@@ -7,7 +7,7 @@ Frequently Asked Questions for NAV
 Is vendor X / device Y supported?
 ---------------------------------
 
-NAV supports any managed (SNMP v1 or v2c-enabled) routing and switching device
+NAV supports any managed (SNMP v1, v2c or v3-enabled) routing and switching device
 that implements the relevant, standard IETF MIB support.
 
 Unfortunately, many vendors seem to eschew some of these important IETF MIBs
