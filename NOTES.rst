@@ -18,6 +18,9 @@ Dependency changes
 
 .. IMPORTANT:: NAV 5.19 no longer supports Python versions older than *3.11*.
 
+.. IMPORTANT:: NAV 5.19.3 requires :mod:`pynetsnmp-2` version *0.3.0* or newer.
+               ipdevpoll will not start with an older version.
+
 These Python modules are new requirements:
 
 * :mod:`pydantic` (``>=2.0``)
