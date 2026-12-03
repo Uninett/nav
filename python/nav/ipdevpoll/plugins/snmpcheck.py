@@ -71,10 +71,23 @@ class SnmpCheck(Plugin):
             result = yield self.agent.walk(SYSTEM_OID)
         except (defer.TimeoutError, error.TimeoutError, SnmpTimeoutError):
             self._logger.debug("SNMP v%s timed out", self.agent.snmpVersion)
+            self._clear_engine_id()
             return False
 
         self._logger.debug("SNMP response: %r", result)
         return bool(result)
+
+    def _clear_engine_id(self):
+        """Clears the engine ID of an agent that timed out, for the job to forget.
+
+        A replaced device has a new engine ID. Its agent rejects the stored one
+        with a report. net-snmp before 5.9.5 ignores such reports, so the request
+        just times out. Debian 12 and 13 ship such versions. A timeout may
+        therefore mean the ID is stale. Clearing it lets the next run discover the
+        current one. An agent that stays silent makes every job block on discovery
+        again, as before IDs were stored.
+        """
+        self.netbox.snmp_parameters.security_engine_id = None
 
     @defer.inlineCallbacks
     def _mark_as_down(self):
