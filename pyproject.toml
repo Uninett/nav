@@ -71,7 +71,8 @@ ldap = ["python-ldap==3.4.5"]  # optional for LDAP authentication, requires libl
 [dependency-groups]
 dev = [
     "isort",
-    "ruff==0.17.0",
+    # ruff-action in CI reads this exact pin; keep in sync with .pre-commit-config.yaml
+    "ruff==0.17.6",
     "towncrier",
     "pre-commit",
     "tox",
