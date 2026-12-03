@@ -27,11 +27,16 @@ os.environ['MIBS'] = ''
 os.environ['MIBDIRS'] = ''
 
 from pynetsnmp import twistedsnmp, netsnmp
-from pynetsnmp.twistedsnmp import snmpprotocol
+from pynetsnmp.twistedsnmp import snmpprotocol, UnknownEngineIDError
 
 from . import common
 
-__all__ = ["snmpprotocol", "pynetsnmp_limits_results", "AgentProxy"]
+__all__ = [
+    "snmpprotocol",
+    "pynetsnmp_limits_results",
+    "AgentProxy",
+    "UnknownEngineIDError",
+]
 
 
 def pynetsnmp_limits_results():
