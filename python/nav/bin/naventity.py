@@ -179,7 +179,7 @@ def device(devicestring):
 
 
 def _create_agentproxy(netbox, portnumber, timeout=TIMEOUT):
-    params = SNMPParameters.factory(netbox, timeout=timeout)
+    params = SNMPParameters.factory(netbox, agent_port=portnumber, timeout=timeout)
     if not params:
         return
 
