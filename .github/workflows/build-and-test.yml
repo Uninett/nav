@@ -8,6 +8,9 @@ on:
   schedule: # Run daily at 08:00 CEST (06:00 UST)
     - cron: '0 6 * * *'
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: "Test on Python ${{ matrix.python-version}}"
