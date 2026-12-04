@@ -138,7 +138,15 @@ class Snmp(object):
             self._verify_snmpv3_params()
 
         self.handle = _MySnmpSession(self._build_cmdline())
-        self.handle.open()
+        try:
+            self.handle.open()
+        except netsnmp.ArgumentParseError as error:
+            # net-snmp logs the reason itself
+            raise SnmpError(
+                "Invalid SNMP parameters, check the management profile"
+            ) from error
+        except netsnmp.SnmpError as error:
+            raise SnmpError("Could not open SNMP session: %s" % error) from error
 
     def _verify_snmpv3_params(self):
         if not self.sec_level:
