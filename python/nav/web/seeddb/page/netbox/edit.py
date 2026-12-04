@@ -284,7 +284,11 @@ def get_snmp_read_only_variables(ip_address: str, profile: ManagementProfile):
     if profile.configuration.get("write"):
         result = snmp_write_test(ip_address, profile)
     else:
-        result["type"] = get_netbox_type(ip_address, profile)
+        try:
+            result["type"] = get_netbox_type(ip_address, profile)
+        except SnmpError as error:
+            # The session could not even be opened
+            return {"status": False, "error_message": error.args[0]}
         result["status"] = check_snmp_version(ip_address, profile)
         if not result["status"]:
             result["error_message"] = "SNMP connection failed"
