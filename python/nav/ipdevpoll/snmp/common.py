@@ -324,3 +324,7 @@ def _stored_engine_id(netbox: Netbox, port: int) -> Optional[str]:
 
 class SnmpError(Exception):
     pass
+
+
+class OutOfFileDescriptorsError(SnmpError):
+    """Raised when an SNMP session cannot be opened for lack of file descriptors"""
