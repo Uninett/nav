@@ -450,6 +450,28 @@ class TestGetSnmpReadOnlyVariables:
         assert result['status'] is False
         assert result['error_message'] == "SNMP connection failed"
 
+    @pytest.mark.parametrize("write", [False, True])
+    def test_when_snmpv3_password_is_too_short_then_it_should_report_invalid_parameters(  # noqa: E501
+        self, write
+    ):
+        profile = ManagementProfile(
+            name="Too short password",
+            protocol=ManagementProfile.PROTOCOL_SNMPV3,
+            configuration={
+                "sec_level": "authNoPriv",
+                "sec_name": "foobar",
+                "auth_protocol": "SHA",
+                # net-snmp requires at least 8 characters
+                "auth_password": "7-chars",
+                "write": write,
+            },
+        )
+
+        result = get_snmp_read_only_variables("127.0.0.1", profile)
+
+        assert result["status"] is False
+        assert "Invalid SNMP parameters" in result["error_message"]
+
 
 class TestSnmpWriteTest:
     """Test cases for snmp_write_test function"""
