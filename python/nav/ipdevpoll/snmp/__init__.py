@@ -26,10 +26,11 @@ else:
         UnknownEngineIDError,
     )
 
-from .common import SnmpError
+from .common import OutOfFileDescriptorsError, SnmpError
 
 __all__ = [
     "AgentProxy",
+    "OutOfFileDescriptorsError",
     "snmpprotocol",
     "SnmpError",
     "UnknownEngineIDError",
