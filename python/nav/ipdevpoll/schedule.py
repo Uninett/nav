@@ -33,7 +33,7 @@ from twisted.python.log import err
 
 from nav import ipdevpoll
 from nav.ipdevpoll import db
-from nav.ipdevpoll.snmp import SnmpError, AgentProxy
+from nav.ipdevpoll.snmp import AgentProxy, OutOfFileDescriptorsError
 from nav.metrics.carbon import send_metrics
 from nav.metrics.templates import metric_prefix_for_ipdevpoll_job
 from nav.tableformat import SimpleTableFormatter
@@ -168,7 +168,7 @@ class NetboxJobScheduler(object):
         self.count_job()
         self._last_job_started_at = time.time()
 
-        deferred.addErrback(self._adjust_intensity_on_snmperror)
+        deferred.addErrback(self._lower_intensity_when_out_of_file_descriptors)
         deferred.addCallbacks(self._reschedule_on_success, self._reschedule_on_failure)
         deferred.addErrback(self._log_unhandled_error)
 
@@ -178,9 +178,9 @@ class NetboxJobScheduler(object):
         return self.running
 
     @classmethod
-    def _adjust_intensity_on_snmperror(cls, failure):
+    def _lower_intensity_when_out_of_file_descriptors(cls, failure):
         if failure.check(AbortedJobError) and isinstance(
-            failure.value.cause, SnmpError
+            failure.value.cause, OutOfFileDescriptorsError
         ):
             open_sessions = AgentProxy.count_open_sessions()
             new_limit = int(ceil(open_sessions * 0.90))
