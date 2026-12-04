@@ -18,6 +18,7 @@ NAV documentation contents
     intro/getting-organized
     howto/index
     faq/faq
+    using/index
     reference/index
     ../release-notes
     glossary
@@ -36,4 +37,3 @@ Indices, glossary and tables
 * :ref:`genindex`
 * :ref:`modindex`
 * :ref:`glossary`
-
