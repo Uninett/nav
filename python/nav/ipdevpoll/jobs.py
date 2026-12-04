@@ -26,9 +26,10 @@ from itertools import cycle
 
 from twisted.internet import defer, reactor
 from twisted.internet.error import TimeoutError
+import IPy
 
 from nav.ipdevpoll import ContextLogger
-from nav.ipdevpoll.snmp import snmpprotocol, AgentProxy
+from nav.ipdevpoll.snmp import snmpprotocol, AgentProxy, UnknownEngineIDError
 from nav.ipdevpoll.snmp.common import SnmpError
 from nav.metrics.carbon import send_metrics
 from nav.metrics.templates import metric_prefix_for_ipdevpoll_job
@@ -220,6 +221,13 @@ class JobHandler(object):
                     plugin_instance,
                     failure.value.delay,
                 )
+            elif failure.check(UnknownEngineIDError):
+                self._logger.info(
+                    "The agent does not recognise the SNMP engine ID in use, "
+                    "rediscovering it in the next run"
+                )
+                self.netbox.snmp_parameters.security_engine_id = None
+                raise SuggestedReschedule(cause=failure.value)
             elif failure.check(db.ResetDBConnectionError):
                 pass
             else:
@@ -273,6 +281,7 @@ class JobHandler(object):
         )
 
         self._create_agentproxy()
+        known_engine_id = self._get_security_engine_id()
         plugins = yield self._find_plugins()
         self._reset_timers()
         if not plugins:
@@ -348,9 +357,49 @@ class JobHandler(object):
         df.addCallback(save)
         df.addErrback(log_abort)
         df.addBoth(cleanup)
+        df.addBoth(self._update_stored_engine_id, known_engine_id)
         df.addCallbacks(log_externally_success, log_externally_failure)
         yield df
         return True
+
+    def _update_stored_engine_id(self, result, known_engine_id):
+        """Updates the stored SNMPv3 engine ID with what this job found out.
+
+        A learned ID is stored whatever the outcome of the job. A device whose jobs
+        keep failing would otherwise never get its ID stored.
+
+        Plugins, and this job on an UnknownEngineIDError, clear a stale ID in the
+        SNMP parameters they share. A cleared ID is forgotten here.
+        """
+        engine_id = self._get_security_engine_id()
+        if engine_id == known_engine_id:
+            return result
+        if engine_id:
+            return self._run_in_thread_keeping(result, _store_engine_id, engine_id)
+        self._logger.info("Forgetting stale SNMP engine ID %s", known_engine_id)
+        return self._run_in_thread_keeping(result, _forget_engine_id, known_engine_id)
+
+    def _get_security_engine_id(self):
+        parameters = self.netbox.snmp_parameters
+        return parameters.security_engine_id if parameters else None
+
+    def _run_in_thread_keeping(self, result, function, *args):
+        """Runs function(netbox_id, ip, *args) in a thread, then passes result on.
+
+        ip is the address the job talked to, which may since have been changed. A
+        failure of function is logged, but does not change the job's result.
+        """
+        deferred = db.run_in_thread(function, self.netbox.id, self.netbox.ip, *args)
+        deferred.addErrback(self._log_engine_id_update_failure)
+        deferred.addCallback(lambda _: result)
+        return deferred
+
+    def _log_engine_id_update_failure(self, failure):
+        self._logger.warning(
+            "Could not update the stored SNMP engine ID of %s: %s",
+            self.netbox.sysname,
+            failure.getErrorMessage(),
+        )
 
     def cancel(self):
         """Cancels a running job.
@@ -573,3 +622,21 @@ class JobHandler(object):
             pass  # this is being logged all over the place at the moment
         except Exception as error:  # noqa: BLE001
             _logger.warning("failed to log job to database: %s", error)
+
+
+def _store_engine_id(netbox_id, ip, engine_id):
+    """Stores the SNMPv3 security engine ID of a netbox's agent at ip.
+
+    Nothing is stored if the netbox's address has changed from ip in the
+    meantime. The ID would never be used, and storing it would remove the ID
+    stored for the new address.
+    """
+    netbox = manage.Netbox.objects.get(id=netbox_id)
+    if IPy.IP(netbox.ip) != IPy.IP(ip):
+        return
+    netbox.set_snmp_engine_id(engine_id, ip=ip)
+
+
+def _forget_engine_id(netbox_id, ip, engine_id):
+    """Forgets a stale SNMPv3 security engine ID of a netbox's agent at ip"""
+    manage.Netbox.objects.get(id=netbox_id).delete_snmp_engine_id(engine_id, ip=ip)

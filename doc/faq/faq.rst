@@ -7,7 +7,7 @@ Frequently Asked Questions for NAV
 Is vendor X / device Y supported?
 ---------------------------------
 
-NAV supports any managed (SNMP v1 or v2c-enabled) routing and switching device
+NAV supports any managed (SNMP v1, v2c or v3-enabled) routing and switching device
 that implements the relevant, standard IETF MIB support.
 
 Unfortunately, many vendors seem to eschew some of these important IETF MIBs
@@ -92,6 +92,54 @@ that it doesn't have a BRIDGE-MIB instance for.
 
 Unfortunately, if NAV tries to query a VLAN that has no BRIDGE-MIB instance,
 the switch will log this as an SNMP authentication failure.
+
+.. index::
+   single: SNMPv3; engine ID
+
+.. _faq-snmpv3-flapping:
+
+Why do my SNMPv3 devices time out and keep flapping between up and down?
+-------------------------------------------------------------------------
+
+Check that every device has its own SNMPv3 engine ID. If several devices share
+one, typically because the engine ID was set explicitly in a configuration
+template, NAV cannot tell their SNMP responses apart. The Net-SNMP library NAV
+uses keeps track of SNMPv3 agents by their engine IDs. This leads to spurious
+timeouts and ``snmpAgentState`` alerts that keep flapping (see `issue #2884
+<https://github.com/Uninett/nav/issues/2884>`_).
+
+To see a device's engine ID, run this on the NAV server:
+
+.. code-block:: console
+
+  $ snmpget $(navsnmp switch.example.org) SNMP-FRAMEWORK-MIB::snmpEngineID.0
+
+.. _faq-replaced-snmpv3-device:
+
+I replaced an SNMPv3 device, and NAV can't reach it any more. Why?
+------------------------------------------------------------------
+
+NAV remembers the SNMPv3 engine ID of each device, and the replacement device
+has a new one. The device rejects requests with the old ID, after which NAV
+forgets it and discovers the new one. How soon that happens depends on the
+version of the Net-SNMP library on the NAV server:
+
+* With Net-SNMP 5.9.5 or newer, NAV sees the rejection immediately, and
+  reaches the device again within a minute.
+* Net-SNMP 5.9.4 and older ignore the rejection, so NAV's requests just time
+  out. This includes the versions in Debian 12 and 13, which NAV's Debian
+  packages use. NAV forgets the old ID the next time its ``snmpcheck`` job finds
+  the device unresponsive. With the default job interval, this takes up to 30
+  minutes.
+
+:program:`snmpget -V` shows the Net-SNMP version, if Net-SNMP's command line
+tools are installed.
+
+To make NAV rediscover the engine ID right away, delete the stored one:
+
+.. code-block:: console
+
+  $ sudo -u postgres psql nav -c "DELETE FROM netboxinfo WHERE key = 'snmp_engine_id' AND netboxid = (SELECT netboxid FROM netbox WHERE sysname = 'switch.example.org')"
 
 I added a new IP Device using SeedDB, but nothing happens. Why?
 ---------------------------------------------------------------
