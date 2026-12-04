@@ -85,3 +85,11 @@ p.versionadded {
     font-size: 90%;
     border-radius: 3px;
 }
+
+/* The theme keeps table cells on one line, which makes tables with longer
+text scroll sideways. Tables with the wrap-text class wrap their text
+instead. */
+.wy-table-responsive table.wrap-text td,
+.wy-table-responsive table.wrap-text th {
+    white-space: normal;
+}

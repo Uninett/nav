@@ -41,6 +41,7 @@ first:
 .. list-table::
    :header-rows: 1
    :widths: 20 80
+   :class: wrap-text
 
    * - Column
      - Content
