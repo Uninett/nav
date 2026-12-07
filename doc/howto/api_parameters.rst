@@ -215,8 +215,8 @@ on each prefix. If no time interval is specified, fetches the current status
 :Filters: None
 
 :Additional parameters:
-  - ``start_time=<iso8601>`` - set start time
-  - ``end_time=<iso8601>`` - set end time
+  - ``starttime=<iso8601>`` - set start time
+  - ``endtime=<iso8601>`` - set end time
 
 
 api/unrecognized-neighbors/[<id>]
