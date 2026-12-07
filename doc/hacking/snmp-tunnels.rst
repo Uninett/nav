@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: developer
+
 =========================================
 Tunneling SNMP traffic during development
 =========================================
