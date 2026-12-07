@@ -31,7 +31,7 @@ How to use the token
 The token needs to be included in all your requests. To test that your token is
 working, use curl::
 
-  curl -H 'Authorization: Token <token>' https://<host>/api/netboxes/
+  curl -H 'Authorization: Token <token>' https://<host>/api/netbox/
 
 As you see, we use the ``Authorization`` header field to include the token. When
 doing your requests, make sure to add the header field to all requests.
@@ -49,7 +49,7 @@ JSON Web Tokens (JWTs) must be :ref:`configured <jwt-configuration>` before they
 Once configured, you can use tokens issued by your configured issuers in almost the same way
 as :ref:`classic tokens <classic-token>`::
 
-  curl -H 'Authorization: Bearer <token>' https://<host>/api/netboxes/
+  curl -H 'Authorization: Bearer <token>' https://<host>/api/netbox/
 
 Note how JWTs require the prefix ``Bearer`` and not ``Token``.
 
@@ -115,7 +115,7 @@ The available endpoints is listed if you go to the root of the api -
 - "cam": "http://<host>/api/cam/"
 - "gwportprefix": "http://<host>/api/gwportprefix/"
 - "interface": "http://<host>/api/interface/"
-- "jwt_refresh": "http://<host>/api/jwt-refresh"
+- "jwt_refresh": "http://<host>/api/jwt/refresh/"
 - "location": "http://<host>/api/location/"
 - "maintenance": "http://<host>/api/maintenance/"
 - "management_profile": "http://<host>/api/management-profile/"
