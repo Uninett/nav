@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: user, operator
+
 =========
 PortAdmin
 =========
