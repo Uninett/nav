@@ -1,3 +1,6 @@
+:diataxis: explanation
+:audience: operator
+
 -------------------
 Robustifying e-mail
 -------------------

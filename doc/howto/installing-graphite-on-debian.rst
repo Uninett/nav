@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ==============================================
 Installing Graphite for use with NAV on Debian
 ==============================================

@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ===================================================================================================================
 Authenticating with the apache plugin `mod_auth_openidc <https://github.com/zmartzone/mod_auth_openidc>`_ and Feide
 ===================================================================================================================
