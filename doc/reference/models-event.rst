@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: developer
+
 Central data models of NAV's event/alert subsystems
 ===================================================
 
@@ -60,4 +63,3 @@ AlertType
 .. autoclass:: nav.models.event.AlertType
    :members:
    :undoc-members:
-

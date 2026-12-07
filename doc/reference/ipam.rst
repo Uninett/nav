@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: user
+
 ============================
 IPAM - IP Address Management
 ============================
@@ -54,7 +57,7 @@ Zooming
 -------
 
 .. image:: ipam-zoomed.png
-           
+
 You can zoom into the subnet map by clicking on the slider and selecting the
 area you want to focus on (the dark grey area in the slider above). You can also
 zoom by double-clicking or by using your scroll wheel.

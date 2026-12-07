@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: operator, user, developer
+
 ========
  Radius
 ========
@@ -206,4 +209,3 @@ TODO
 * Create useful links to other parts of NAV or new searches. Feedback on
   how people use the information on this page would be useful for knowing what
   to link to.
-

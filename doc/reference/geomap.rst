@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: developer, user
+
 ========
  Geomap
 ========

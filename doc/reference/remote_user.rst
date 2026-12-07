@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: operator
+
 =========================================
 External web authentication (REMOTE_USER)
 =========================================
