@@ -57,8 +57,8 @@ patches containing *new features*, base them on the ``master`` branch.
 Please submit your changes in the form of a **pull request** against the
 `official NAV Github repository`__. From there, we can review and
 comment on your changes. The entire CI test suite will be automatically
-run against your pull request, and the automatic CLA signing process is
-initiated by the CLA Assistant.
+run against your pull request, unless it only changes the documentation, and
+the automatic CLA signing process is initiated by the CLA Assistant.
 
 
 Contributor License Agreement

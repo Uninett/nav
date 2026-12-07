@@ -7,6 +7,18 @@ on:
       - master
       - '[1-9][0-9]?.[0-9]+.x'
   pull_request:
+    # Skip PRs that only change the docs. The Dockerfile installs
+    # doc/requirements.txt, so changes to that file still need a build.
+    # NOTES.rst is not skipped, since the docbuild service watches it.
+    # Later patterns override earlier ones. Keep the list in sync with
+    # workflows/build-and-test.yml. Don't make this workflow's checks
+    # required: a skipped workflow leaves required checks pending forever.
+    paths:
+      - '**'
+      - '!doc/**'
+      - 'doc/requirements.txt'
+      - '!changelog.d/**'
+      - '!README.rst'
 
 jobs:
   build-docker-compose:
