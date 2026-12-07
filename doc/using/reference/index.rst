@@ -7,8 +7,8 @@ Reference
 The reference pages describe NAV accurately and completely, for looking up
 details while you work. They do not teach or give step-by-step instructions.
 
-The :doc:`tools/index` describe each tool in NAV's toolbox: what the tool is
-for, who can use it, and what it does.
+The :doc:`tools/index` describe each tool in NAV's toolbox: what it does,
+and who it is meant for.
 
 .. toctree::
    :maxdepth: 2

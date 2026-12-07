@@ -12,15 +12,9 @@ Business reports
 
 *Business reports* is a web tool that shows how available your
 :term:`IP devices <IP device>` and links have been over a period of time.
-You can view the reports in the web interface, or subscribe to have them
-e-mailed to you regularly.
-
-
-Who can use it
-==============
-
-By default, only NAV administrators can use Business reports. Ask your NAV
-administrator if you need access.
+It is meant for managers and others who want to know how available the
+network has been. You can view the reports in the web interface, or
+subscribe to have them e-mailed to you regularly.
 
 
 Available reports
