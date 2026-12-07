@@ -9,15 +9,21 @@ and can be configured either directly as a PEM file or via a JWKS endpoint.
 
 A configuration for two issuers may look like this::
 
-  [https://jwt-issuer1.no] # Name of issuer matching `iss` claim of issued tokens
-  aud=https://mynav.no # Expected value of the `aud` claim in issued tokens
-  keytype=JWKS # JWKS endpoint is used as source for public key
-  key=https://jwt-issuer1.no/jwks # URL to JWKS endpoint
+  # Name of issuer matching `iss` claim of issued tokens
+  [https://jwt-issuer1.no]
+  # Expected value of the `aud` claim in issued tokens
+  aud=https://mynav.no
+  # JWKS endpoint is used as source for public key
+  keytype=JWKS
+  # URL to JWKS endpoint
+  key=https://jwt-issuer1.no/jwks
 
   [https://jwt-issuer2.no]
   aud=https://mynav.no
-  keytype=PEM # PEM file is used as source for public key
-  key=/some/path/public_key.pem # Path to PEM file
+  # PEM file is used as source for public key
+  keytype=PEM
+  # Path to PEM file
+  key=/some/path/public_key.pem
 
 Other issuers may be defined by adding additional sections of the same format.
 It is important to note that the section names must match the ``iss`` claim of the tokens generated
