@@ -53,6 +53,7 @@ draws is not consistent with NAV data.
 You should see something that looks like this:
 
 .. image:: swport-connected-to.png
+   :class: screenshot
 
 As you can see, this device is connected to `palin-sw`, `idle-gsw`,
 `gilliam-sw`, `cleese-sw` and `chapman-sw`. If there are devices you expect to be
@@ -81,10 +82,12 @@ to ``cleese-sw``'s port *Gi2/1*. Do the following:
    candidates* report for port 26. Click on it:
 
    .. image:: link-to-neighbor-candidates.png
+      :class: screenshot
 
    You might then see something like this:
 
    .. image:: neighbor-candidates.png
+      :class: screenshot
 
 3. Do the same for the *Gi2/1* interface on ``cleese-sw``.
 4. Attach the results of the two report listings when posting a question to a

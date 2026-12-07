@@ -108,3 +108,4 @@ Graphite's powerful `web-api
 the format you wish.
 
 .. image:: ./navstats-graphite-tree.png
+   :class: screenshot

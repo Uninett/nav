@@ -82,6 +82,7 @@ On the device details page, there is a row of action buttons, just above the
 information tabs:
 
 .. image:: ipdevinfo-button-row.png
+   :class: screenshot
 
 You can add custom content (more buttons) to this row by creating a
 ``ipdevinfo/custom-header-button-extras.html`` template. Here's a simple
