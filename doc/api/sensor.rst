@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: developer
+
 Sensor database model
 ---------------------
 .. autoclass:: nav.models.manage.Sensor
