@@ -23,9 +23,9 @@ import argparse
 from nav.models.manage import Netbox
 
 
-def main():
+def main(argv=None):
     """Main program"""
-    args = parse_args()
+    args = parse_args(argv)
     if args.filter:
         qs = eval('Netbox.objects.' + args.filter)
     else:
@@ -35,7 +35,7 @@ def main():
         print(netbox)
 
 
-def parse_args():
+def parse_args(argv=None):
     """Builds an ArgumentParser and returns parsed program arguments"""
     parser = argparse.ArgumentParser(
         description="Lists and filters IP devices monitored by NAV",
@@ -49,7 +49,7 @@ def parse_args():
         "manager class. Example: "
         "\"filter(category__id='GSW')\"",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 if __name__ == '__main__':
