@@ -350,6 +350,111 @@ them in the general index:
       single: ipdevpoll.conf
 
 
+Writing a tool page
+===================
+
+Each tool in NAV's toolbox should have a page in
+:file:`using/reference/tools/`, written for the people who use the tool.
+These pages share a common structure, so that readers know where to look from
+one tool to the next. Start a new tool page from this skeleton:
+
+.. code-block:: rst
+
+   :diataxis: reference
+   :audience: user
+
+   =========
+   Tool name
+   =========
+
+   .. index::
+      single: Tool name
+      single: Tool name; main concept
+
+   *Tool name* is a web tool that ...
+
+
+   A main feature
+   ==============
+
+   ...
+
+
+   Related documentation
+   =====================
+
+   * ...
+
+The title is the tool's name as shown in the toolbox, which is the ``name``
+in the tool's :file:`.tool` file in :file:`python/nav/etc/toolbox/`. Name the
+file after the tool, in lowercase with hyphens, e.g.
+:file:`business-reports.rst` for Business reports.
+
+A tool page has these sections, in this order:
+
+The opening paragraph
+  What the tool is for, and who it is meant for, in one or two sentences.
+
+Concepts
+  Optional. Short definitions of the terms the tool introduces, referring to
+  the glossary where it has them. If the concepts need more than a few
+  paragraphs, write an explanation page instead, and link to it from here.
+
+Access within the tool
+  Optional, for tools with access controls of their own, such as PortAdmin.
+  Describe what users may experience, e.g. that some interfaces can't be
+  edited. What applies at a site depends on how its NAV administrators have
+  configured the tool, so describe the possibilities, and link to the
+  configuration reference for the settings behind them.
+
+One section per main feature
+  What users see, and what they can do. Name buttons, fields and other parts
+  of the interface with the ``:guilabel:`` role, e.g. ``:guilabel:`Save```.
+
+Related documentation
+  Links to the configuration reference, and to how-tos and explanations
+  about the tool.
+
+A page with the required sections, each kept brief, is a good first version
+of a tool page.
+
+Don't describe who has access to the tool itself, or NAV's default
+privileges. Each site's NAV administrators decide who gets access to what,
+so the defaults say little about a given site. The landing page in
+:file:`using/reference/tools/` explains this once, for all tools.
+
+A tool page describes the tool: what it shows, and what each part of it
+does. It doesn't walk the reader through a task. If a task takes more than a
+few steps, write a how-to for it, and link to the how-to from "Related
+documentation". In the same way, when the tool's behaviour depends on
+configuration, link to the configuration reference instead of describing the
+configuration.
+
+Include a screenshot when it adds value, e.g. to show a layout that is hard
+to describe in words. Every change to the user interface can make a
+screenshot outdated, and nothing tells us when that happens. Mark each
+screenshot with the ``screenshot`` class, so that the screenshots can be
+listed and reviewed from time to time:
+
+.. code-block:: rst
+
+   .. image:: portadmin-vlan-list.png
+      :class: screenshot
+
+When the page is written:
+
+#. Add it to the ``toctree`` in :file:`using/reference/tools/index.rst`. The
+   first tool page also creates that directory and its landing page.
+
+#. Add a ``doclink`` to the tool's :file:`.tool` file. The tool's page header
+   then shows a :guilabel:`?` icon next to its name, linking to the page. NAV
+   serves the documentation under :file:`/doc/`:
+
+   .. code-block:: ini
+
+      doclink=/doc/using/reference/tools/business-reports.html
+
+
 
 .. _Diátaxis: https://diataxis.fr/
 .. _Diátaxis advice on applying it to existing documentation: https://diataxis.fr/how-to-use-diataxis/
