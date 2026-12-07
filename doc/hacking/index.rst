@@ -1,3 +1,5 @@
+:diataxis: landing
+
 =============
  Hacking NAV
 =============

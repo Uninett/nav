@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: developer
+
 =============================================
 Legacy: Using NAV with Docker for development
 =============================================
