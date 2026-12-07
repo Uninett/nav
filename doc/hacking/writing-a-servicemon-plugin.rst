@@ -1,3 +1,6 @@
+:diataxis: tutorial
+:audience: developer
+
 ===============================
 Writing a new servicemon plugin
 ===============================

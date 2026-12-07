@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: developer
+
 =====================
 Hacker's guide to NAV
 =====================

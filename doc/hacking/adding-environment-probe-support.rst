@@ -1,3 +1,6 @@
+:diataxis: tutorial
+:audience: developer
+
 ========================================================
 Adding support for a new environment probe device to NAV
 ========================================================

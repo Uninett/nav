@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: developer
+
 =========================================
 Checklist for releasing a new NAV version
 =========================================
