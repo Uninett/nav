@@ -1,11 +1,5 @@
 {% extends 'info/vlan/base.html' %}
 
-{% block base_header_additional_head %}
-  {{ block.super }}
-  <link rel="stylesheet" href="/static/css/nav/local_rickshaw.css"/>
-{% endblock %}
-
-
 {% block footer_scripts %}
   <script>
    require(['plugins/graphfetcher'], function (GraphFetcher) {
@@ -140,7 +134,7 @@
   <ul class="small-block-grid-1 large-block-grid-2">
     {% for graph_url in vlan.get_graph_urls %}
       <li class="vlangraph graphitegraph" data-url="{{ graph_url }}">
-        <div class="rickshaw-container"></div>
+        <div class="nav-graph-container"></div>
       </li>
     {% endfor %}
   </ul>
@@ -152,7 +146,7 @@
   <ul class="small-block-grid-1 large-block-grid-2">
     {% for prefix in prefixes %}
       <li class="prefixgraph graphitegraph" data-url="{{ prefix.get_graph_url }}">
-        <div class="rickshaw-container"></div>
+        <div class="nav-graph-container"></div>
       </li>
     {% endfor %}
   </ul>
@@ -166,7 +160,7 @@
       <ul class="small-block-grid-1 large-block-grid-2">
         {% for graph in dhcp_graph_urls %}
           <li class="dhcpgraph graphitegraph" data-url="{{ graph }}">
-            <div class="rickshaw-container"></div>
+            <div class="nav-graph-container"></div>
           </li>
         {% endfor %}
       </ul>

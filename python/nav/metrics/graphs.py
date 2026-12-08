@@ -19,7 +19,7 @@
 import re
 
 from django.urls import reverse
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 
 TIMETICKS_IN_DAY = 100 * 3600 * 24
@@ -135,6 +135,7 @@ class Graph(object):
     def __init__(
         self,
         title='',
+        subtitle='',
         width=480,
         height=250,
         targets=None,
@@ -145,6 +146,9 @@ class Graph(object):
         self.args.update(kwargs)
         if title:
             self.args['title'] = title
+
+        if subtitle:
+            self.args['subtitle'] = subtitle
 
         if targets:
             for target in targets:
@@ -213,6 +217,7 @@ def get_simple_graph_url(
     metric_paths,
     time_frame="1day",
     title=None,
+    subtitle=None,
     width=480,
     height=250,
     magic=True,
@@ -227,6 +232,8 @@ def get_simple_graph_url(
                        Graphite can understand, e.g. "6 hours", "1 day" or
                        "2 weeks"
     :param title: A caption to print above the graph.
+    :param subtitle: A caption to print below the title. Only NAV's time
+                     series graph shows it; Graphite ignores it.
     :param width: The graph width in pixels.
     :param height: The graph height in pixels.
     :param magic: Use magic targets
@@ -239,7 +246,9 @@ def get_simple_graph_url(
     target_spec = (
         {'magic_targets': metric_paths} if magic else {'targets': metric_paths}
     )
-    graph = Graph(title=title, width=width, height=height, **target_spec)
+    graph = Graph(
+        title=title, subtitle=subtitle, width=width, height=height, **target_spec
+    )
     graph.set_timeframe(time_frame)
 
     if kwargs:
@@ -357,16 +366,17 @@ def aliased_series(series_list: str, name: str, **meta: str) -> str:
 
     Supported keyword arguments:
     :param color: the css color of the graph
-    :param renderer: Rickshaw graph renderer to use; one of "area", "stack",
-                     "bar", "line", or "scatterplot"
+    :param renderer: "area" draws the series as a stacked area; anything else
+                     draws a line
     """
     tmpl = "alias({series_list}, '{name}')"
     if len(meta) > 0:
         # note how key-value pairs from the meta-dict is added in a quite
-        # special way to the resulting name; NAV's custom JavaScript Rickshaw
-        # graph constructor reconstructs the meta-dict and strips it away from
-        # the resulting name before it is displayed. It then uses the meta-dict
-        # to customize the graph, such as adding a specific color attribute
+        # special way to the resulting name; NAV's time series graph
+        # (plugins/timeseries_graph) reconstructs the meta-dict and strips it
+        # away from the resulting name before it is displayed. It then uses
+        # the meta-dict to customize the graph, such as adding a specific
+        # color attribute
         name = ";;".join(f"{key}={val}" for key, val in meta.items()) + ";;" + name
     return tmpl.format(series_list=series_list, name=name)
 
@@ -395,9 +405,26 @@ def nonempty_series(series_list: str, x_files_factor: float = 0.0) -> str:
     return tmpl.format(series_list=series_list, x_files_factor=x_files_factor)
 
 
-def json_graph_url(*series_list: str, title: str) -> str:
+def json_graph_url(*series_list: str, title: str, **kwargs: str) -> str:
     """
     Create a url for fetching the JSON data necessary to graph the supplied
-    series_lists.
+    series_lists. Extra keyword arguments are added to the url.
     """
-    return get_simple_graph_url(series_list, format="json", title=title)
+    return get_simple_graph_url(series_list, format="json", title=title, **kwargs)
+
+
+def merge_subtitle_into_title(url: str) -> str:
+    """
+    Returns the graph url with its subtitle added to the title, as
+    "title - subtitle". Graphite ignores the subtitle, so a graph image drawn
+    by Graphite would lose it. A url without a subtitle is returned unchanged.
+    """
+    parts = urlsplit(url)
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    subtitle = next((value for key, value in query if key == 'subtitle'), '')
+    if not subtitle:
+        return url
+    title = next((value for key, value in query if key == 'title'), '')
+    query = [(key, value) for key, value in query if key not in ('title', 'subtitle')]
+    query.append(('title', f"{title} - {subtitle}" if title else subtitle))
+    return urlunsplit(parts._replace(query=urlencode(query)))
