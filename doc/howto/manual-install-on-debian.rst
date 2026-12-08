@@ -15,7 +15,7 @@ something that isn't Debian-based.
 
 First get the following OS packages::
 
-   apt-get install -y python3-pip python3-wheel git postgresql apache2 libapache2-mod-wsgi-py3 libsnmp40
+   apt-get install -y python3-pip python3-venv python3-wheel git postgresql apache2 libapache2-mod-wsgi-py3 libsnmp40t64 nodejs npm cron
 
 
 2. Get the source
@@ -49,9 +49,15 @@ A basic one can be created and activated like this::
    python3 -m venv path/to/myenv
    source path/to/myenv/bin/activate
 
-::
+The compiled CSS is not part of the source code, so build it before installing
+NAV::
 
-   pip install .
+   npm install
+   npm run build:sass
+
+Then install NAV::
+
+   pip install -c constraints.txt .
    nav config install /etc/nav
 
 .. tip::
@@ -71,14 +77,7 @@ actually find :file:`nav.conf`::
 
 If you like, you can build the complete HTML documentation using::
 
-   sphinx-build
-
-This requires `sphinx-rtd-theme` being installed separately which can be done like this::
-
-   pip install '.[docs]'
-
-Also it needs the 'SOURCEDIR' and 'OUTPUTDIR' arguments, for example::
-
+   pip install --group docs
    sphinx-build doc/ build/sphinx/html/
 
 6. Initialize the database
@@ -87,12 +86,9 @@ Also it needs the 'SOURCEDIR' and 'OUTPUTDIR' arguments, for example::
 In :file:`/etc/nav/db.conf` there should be an option called
 ``userpw_nav``. Choose a password and append it here, then run::
 
-   sudo -u postgres navsyncdb -c
-
-If your virtual environment is activated (as per step 4), this works as-is. If not,
-use the full path to the script instead::
-
    sudo -u postgres path/to/myenv/bin/navsyncdb -c
+
+The full path is needed, because ``sudo`` resets :envvar:`PATH`.
 
 You should now have a database ``nav`` with a user ``nav``.
 
@@ -107,12 +103,14 @@ Create a ``navcron`` user and a corresponding group for NAV to run as::
                 --shell /bin/sh --ingroup nav navcron
 
 You should also make sure `navcron` has permission to write log files, pid
-files and various other state information. You can configure the log and pid
-file directories in :file:`nav.conf`. Then make sure these directories exist
-and are writable for the ``navcron`` user::
+files and various other state information. The log and pid file directories
+are configured by the ``LOG_DIR`` and ``PID_DIR`` options in
+:file:`/etc/nav/nav.conf`, which both default to :file:`/tmp`.
+If you configure other directories, make sure they exist and
+are writable for the ``navcron`` user::
 
-   sudo chown -R navcron:nav /path/to/log/directory
-   sudo chown -R navcron:nav /path/to/pid/directory
+   sudo mkdir -p /path/to/log/directory /path/to/pid/directory
+   sudo chown -R navcron:nav /path/to/log/directory /path/to/pid/directory
 
 
 Sending SMS messages using a locally attached GSM device
@@ -152,7 +150,7 @@ Run::
 
    django-admin collectstatic --settings=nav.django.settings
 
-Like in step 6, if your virtual environment is not activated, use the full path::
+If your virtual environment is not activated, use the full path::
 
    path/to/myenv/bin/django-admin collectstatic --settings=nav.django.settings
 
@@ -184,11 +182,14 @@ that path.
 Copy the file :file:`/etc/nav/apache/apache.conf.example` to
 :file:`/etc/nav/apache/apache.conf` and edit the defines inside the copy.
 
-* ``documentroot`` should be the path from step 9.
-* ``documentation_path`` is where Sphinx put the docs, in
-  ``$SOURCE_CODE_DIRECTORY/build/sphinx/html/``.
+* ``document_root`` should be the path from step 9.
+* ``documentation_path`` should be ``$SOURCE_CODE_DIRECTORY/build/sphinx``, if
+  you built the docs in step 5. Apache serves the ``html`` subdirectory.
 * ``nav_uploads_path`` is the upload path you created in step 8.
-* ``nav_python_base`` should be :file:`/usr/local/lib/python3.13/dist-packages` (or wherever the ``nav`` Python module was installed)
+* ``nav_python_base`` should be where the ``nav`` Python module was installed,
+  e.g. :file:`path/to/myenv/lib/python3.13/site-packages`.
+* ``nav_virtual_env`` should be uncommented and set to :file:`path/to/myenv`,
+  if you installed NAV in a virtual environment.
 
 We suggest creating a new Apache site config:
 Inside a ``VirtualHost``-directive, add:
