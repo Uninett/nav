@@ -267,7 +267,9 @@ xref_links = {
 
 # Maps the names of moved or renamed pages to their new URLs, so that old links
 # keep working. See doc/hacking/writing-documentation.rst.
-redirects = {}
+redirects = {
+    "hacking/writing-documentation": "developing/reference/writing-documentation.html"
+}
 
 
 def setup(app):
