@@ -59,7 +59,7 @@ See also :doc:`the release notes <release-notes>` for this version (|version|).
 
   New organization:
 
-  :doc:`Reference <developing/reference.rst>`
+  :doc:`Reference <developing/reference>`
 
 
 Digging deeper
