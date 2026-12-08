@@ -57,6 +57,11 @@ See also :doc:`the release notes <release-notes>` for this version (|version|).
   :doc:`Making a new release <hacking/release-procedure>` |
   :doc:`Hacking index <hacking/index>`
 
+  New organization:
+
+  :doc:`Development ToC <developing/index>`
+  :doc:`Reference <developing/reference>`
+
 
 Digging deeper
 ==============
