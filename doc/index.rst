@@ -59,6 +59,7 @@ See also :doc:`the release notes <release-notes>` for this version (|version|).
 
   New organization:
 
+  :doc:`Development ToC <developing/index>`
   :doc:`Reference <developing/reference>`
 
 
