@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 =================================================================
 Migrating DHCP stats collected with NAV 5.14.x through NAV 5.16.x
 =================================================================

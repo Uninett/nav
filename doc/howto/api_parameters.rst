@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: operator
+
 ==================
 NAV API Parameters
 ==================

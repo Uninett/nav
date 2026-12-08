@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: developer
+
 Central data models of NAV's management subsystems
 ==================================================
 

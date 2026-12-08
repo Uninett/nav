@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 .. _integrating-graphite-with-nav:
 
 Integrating Graphite with NAV

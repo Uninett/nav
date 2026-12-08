@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ===================================
 Debugging "gaps in graphs" syndrome
 ===================================

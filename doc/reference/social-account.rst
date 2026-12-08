@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: operator
+
 ==========================================
 External web authentication (OAuth2, OIDC)
 ==========================================

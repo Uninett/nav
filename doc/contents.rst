@@ -1,3 +1,5 @@
+:diataxis: landing
+
 .. _contents:
 
 ==========================
@@ -36,4 +38,3 @@ Indices, glossary and tables
 * :ref:`genindex`
 * :ref:`modindex`
 * :ref:`glossary`
-

@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: operator
+
 ===============================
 Controlling log output from NAV
 ===============================
@@ -219,4 +222,3 @@ NAV has by default installed on it, so if you want NAV to also keep logging to
 files in addition to Humio, you need to replicate parts of NAV's default setup,
 as mentioned in the previous section.  Add an extra handler named ``console``
 that logs to a stream (``stderr`` by default), and specify a format for it.
-
