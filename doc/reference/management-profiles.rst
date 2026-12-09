@@ -38,6 +38,7 @@ NAV currently supports SNMP versions **1** and **2c**, which can be selected
 from the :guilabel:`Version` dropdown in the management profile form.
 
 .. image:: /intro/seeddb-add-profile.png
+   :class: screenshot
 
 Checking the :guilabel:`Write` checkbox will tell NAV that the community
 configured in this profile will provide NAV with write access to the devices it
@@ -97,6 +98,7 @@ not support SNMP write operations for modifying device configuration.
 Adding a NAPALM profile looks like this:
 
 .. image:: napalm-profile-example.png
+   :class: screenshot
 
 These fields can be configured:
 
@@ -147,6 +149,7 @@ services of the following devices.
              any netboxes to use the Palo Alto Arp service yet.
 
 .. image:: http-rest-api-profile-example.png
+   :class: screenshot
 
 If you have a Palo Alto PAN-OS firewall running on a netbox managed by NAV,
 with a secret API key of ``762e87e0ec051a1c5211a08dd48e7a93720eee63``,

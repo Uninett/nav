@@ -441,6 +441,11 @@ listed and reviewed from time to time:
    .. image:: portadmin-vlan-list.png
       :class: screenshot
 
+When a pull request changes a tool's user interface, it should also update
+the screenshots that show it. :file:`tools/list-doc-screenshots.py` lists the
+marked screenshots, oldest first, with the pages that show them. :doc:`The
+release procedure <release-procedure>` has a step for reviewing them.
+
 When the page is written:
 
 #. Add it to the ``toctree`` in :file:`using/reference/tools/index.rst`. The

@@ -37,6 +37,7 @@ What the interface tells you
 ============================
 
 .. image:: portadmin-portlist.png
+   :class: screenshot
 
 1. Port is the interface name given by the vendor. This is not possible to
    change
@@ -62,6 +63,7 @@ change. The save button will turn blue to indicate that you can use it to save
 the changes.
 
 .. image:: portadmin-change.png
+   :class: screenshot
 
 When saving the changes a popup box will tell you what PortAdmin is doing and if
 everything went well. As this process is best left uninterrupted, the button for
@@ -117,6 +119,7 @@ no voice VLANs are configured in PortAdmins config file. This must be done
 by a NAV administrator.
 
 .. image:: portadmin-voicevlan.png
+   :class: screenshot
 
 To activate the voice VLAN, click the checkbox and click "Save".
 
