@@ -17,5 +17,6 @@ ask them.
 
 .. toctree::
    :maxdepth: 1
+   :glob:
 
-   business-reports
+   *
