@@ -86,7 +86,8 @@ Copy a dashboard from one user to another via a pipe::
 
 This command is useful to generate lists of devices registered in NAV. Used
 without arguments, it will print out the sysname of every NAV-registered
-device.
+device. Use the ``--output`` option to list management IP addresses
+instead of, or in addition to, sysnames.
 
 It is mostly a programmers interface to filtering the device list: It takes an
 argument that must be valid Python code and a valid Django QuerySet filtering
@@ -120,6 +121,15 @@ List only Cisco switches::
 List only switches in the room *101*::
 
   navdf "filter(room__id='101', category_id__in=(('SW', 'EDGE')))"
+
+List the management IP addresses of all Juniper devices::
+
+  navdf --output ip "filter(type__vendor__id='juniper')"
+
+List the sysname and management IP address of every device owned by the
+organization *myorg*, as comma-separated pairs::
+
+  navdf --output sysname,ip "filter(organization__id='myorg')"
 
 
 ------------------
