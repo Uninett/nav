@@ -102,12 +102,16 @@ class StatusView(View):
 
     def get(self, request):
         """Produces a list view of AlertHistory entries"""
+        legacy_filter_ignored = False
         if request.GET:
             parameters = request.GET.copy()
             self.set_default_parameters(parameters)
             form = forms.StatusPanelForm(parameters)
         else:
             form = self.get_saved_status_form()
+            legacy_filter_ignored = has_ignored_legacy_status_preferences(
+                get_account(request)
+            )
 
         return render(
             request,
@@ -117,6 +121,7 @@ class StatusView(View):
                 'navpath': [('Home', '/'), ('Status', '')],
                 'form': form,
                 'permits': self.get_permits(),
+                'legacy_filter_ignored': legacy_filter_ignored,
             },
         )
 
@@ -145,21 +150,40 @@ def load_status_preferences(account: Account) -> Optional[dict]:
     are ignored, never unpickled: Anything stored in account preferences must be
     treated as untrusted input, and unpickling it could execute arbitrary code.
     """
-    stored = account.preferences.get(account.PREFERENCE_KEY_STATUS)
-    if not stored:
-        return None
-    try:
-        preferences = json.loads(stored)
-    except (ValueError, RecursionError):
-        preferences = None
-    if not isinstance(preferences, dict):
+    if has_ignored_legacy_status_preferences(account):
         _logger.info(
             "Ignoring saved status preferences in an unknown or legacy format for "
             "user %s",
             account.login,
         )
+    stored = account.preferences.get(account.PREFERENCE_KEY_STATUS)
+    return _parse_status_preferences(stored)
+
+
+def has_ignored_legacy_status_preferences(account: Account) -> bool:
+    """Returns True if the account has a saved status filter that NAV cannot read
+    as a JSON object, and therefore ignores.
+
+    NAV only saves status filters as JSON objects, so such a value can only have
+    been written by an older NAV version. In practice, that means the old pickle
+    format.
+    """
+    stored = account.preferences.get(account.PREFERENCE_KEY_STATUS)
+    return bool(stored) and _parse_status_preferences(stored) is None
+
+
+def _parse_status_preferences(stored: Optional[str]) -> Optional[dict]:
+    """Parses a stored status-preferences value as a JSON object, or returns None
+    if it is absent, not valid JSON, or not a JSON object. Never unpickles, and
+    never logs, so it is safe to call purely to probe the stored format.
+    """
+    if not stored:
         return None
-    return preferences
+    try:
+        preferences = json.loads(stored)
+    except (ValueError, RecursionError):
+        return None
+    return preferences if isinstance(preferences, dict) else None
 
 
 def drop_unavailable_choices(preferences: dict, fields) -> dict:

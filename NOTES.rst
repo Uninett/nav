@@ -86,7 +86,9 @@ Saved filters are now stored as plain data that cannot contain code. Rather
 than keep any code around that reads the old format, NAV ignores all filters
 saved by earlier versions. After upgrading, users who had saved a default
 status filter will see the status page with its default settings until they
-set up their filter again and click *Save as my default status filter*.
+set up their filter again and click *Save as my default status filter*. While
+an old filter is being ignored, the status page shows a warning about it every
+time it is opened, until the filter is saved again.
 Status widgets on dashboards keep their own filters, and are not affected.
 
 Also as part of this fix, the ``account`` endpoint of the REST API no longer

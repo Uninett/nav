@@ -14,6 +14,9 @@ from django.utils.encoding import smart_str
 from nav.web.status2 import STATELESS_THRESHOLD
 from nav.web.status2.forms import StatusPanelForm
 
+LEGACY_FILTER_WARNING_MARKER = 'id="legacy-status-filter-warning"'
+ALERT_TYPE_FILTER = {"alert_type": ["linkDegraded"]}
+
 
 #########
 # Tests #
@@ -21,16 +24,7 @@ from nav.web.status2.forms import StatusPanelForm
 
 
 def test_set_and_get_default_status_filter_should_show_filter(client):
-    url = reverse('status2_save_preferences')
-    response = client.post(
-        url,
-        follow=True,
-        data={
-            "status_filters": "alert_type",
-            "alert_type": "linkDegraded",
-            "stateless_threshold": "24",
-        },
-    )
+    response = post_status_filter(client)
     assert response.status_code == 200
 
     url = reverse('status2-index')
@@ -62,14 +56,7 @@ def test_when_status_preferences_contain_a_pickle_then_status_page_should_ignore
 def test_when_saving_status_preferences_then_they_should_be_stored_as_json(
     db, client, admin_account
 ):
-    response = client.post(
-        reverse("status2_save_preferences"),
-        data={
-            "status_filters": "alert_type",
-            "alert_type": "linkDegraded",
-            "stateless_threshold": "24",
-        },
-    )
+    response = post_status_filter(client)
     assert response.status_code == 200
 
     admin_account.refresh_from_db()
@@ -180,6 +167,100 @@ def test_when_saved_stateless_threshold_is_invalid_then_status_page_should_use_t
     assert form.is_valid()
     assert form.cleaned_data["alert_type"] == ["linkDegraded"]
     assert form.cleaned_data["stateless_threshold"] == STATELESS_THRESHOLD
+
+
+@pytest.mark.parametrize(
+    "stored_format", ["base64_pickle", "bytes_repr_pickle", "raw_pickle", "json_array"]
+)
+def test_when_status_preferences_are_not_a_json_object_then_status_page_should_warn_that_the_filter_was_ignored(  # noqa: E501
+    db, client, admin_account, stored_format
+):
+    save_status_preferences(admin_account, make_ignored_status_filter(stored_format))
+
+    response = client.get(reverse("status2-index"))
+
+    assert response.context["legacy_filter_ignored"] is True
+    assert LEGACY_FILTER_WARNING_MARKER in smart_str(response.content)
+
+
+def test_when_status_preferences_are_a_json_object_then_status_page_should_not_warn(
+    db, client, admin_account
+):
+    save_status_preferences(admin_account, json.dumps(ALERT_TYPE_FILTER))
+
+    response = client.get(reverse("status2-index"))
+
+    assert response.context["legacy_filter_ignored"] is False
+    assert LEGACY_FILTER_WARNING_MARKER not in smart_str(response.content)
+
+
+def test_when_no_status_preferences_are_saved_then_status_page_should_not_warn(
+    db, client, admin_account
+):
+    response = client.get(reverse("status2-index"))
+
+    assert response.context["legacy_filter_ignored"] is False
+    assert LEGACY_FILTER_WARNING_MARKER not in smart_str(response.content)
+
+
+def test_when_status_page_has_query_parameters_then_status_page_should_not_warn_about_a_legacy_filter(  # noqa: E501
+    db, client, admin_account
+):
+    save_status_preferences(admin_account, make_legacy_pickle_filter())
+
+    response = client.get(reverse("status2-index"), {"alert_type": "linkDegraded"})
+
+    assert response.context["legacy_filter_ignored"] is False
+
+
+def test_when_a_new_filter_replaces_a_legacy_one_then_status_page_should_stop_warning(
+    db, client, admin_account
+):
+    save_status_preferences(admin_account, make_legacy_pickle_filter())
+    warned = client.get(reverse("status2-index"))
+    assert warned.context["legacy_filter_ignored"] is True
+
+    saved = post_status_filter(client)
+    assert saved.status_code == 200
+
+    response = client.get(reverse("status2-index"))
+    assert response.context["legacy_filter_ignored"] is False
+
+
+def make_ignored_status_filter(stored_format):
+    """Returns a stored status filter value that NAV cannot read as a JSON object.
+
+    The pickle formats are those older NAV versions actually wrote: base64, the
+    buggy ``b'...'`` repr of it, and the raw text pickles of the Python 2 era.
+    """
+    if stored_format == "base64_pickle":
+        return make_legacy_pickle_filter()
+    if stored_format == "bytes_repr_pickle":
+        return f"b'{make_legacy_pickle_filter()}'"
+    if stored_format == "raw_pickle":
+        return pickle.dumps(ALERT_TYPE_FILTER, protocol=0).decode("ascii")
+    if stored_format == "json_array":
+        return json.dumps([ALERT_TYPE_FILTER])
+    raise ValueError(f"Unknown stored format {stored_format!r}")
+
+
+def make_legacy_pickle_filter():
+    """Returns a base64-encoded pickle, the format older NAV versions used to save
+    status filters in. NAV now ignores this format instead of unpickling it.
+    """
+    return base64.b64encode(pickle.dumps(ALERT_TYPE_FILTER)).decode()
+
+
+def post_status_filter(client):
+    """Saves an alert type status filter through the status page's save view"""
+    return client.post(
+        reverse("status2_save_preferences"),
+        data={
+            "status_filters": "alert_type",
+            "alert_type": "linkDegraded",
+            "stateless_threshold": "24",
+        },
+    )
 
 
 def save_status_preferences(account, stored_value):
