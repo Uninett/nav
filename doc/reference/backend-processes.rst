@@ -90,7 +90,7 @@ this cron job generates and dispatches the actual report e-mails.
 :Configuration:
   All configuration is done using the web interface.
 :Logs:
-  None
+  :file:`emailreports.log`
 
 eventengine
 -----------
@@ -251,7 +251,7 @@ user in the config file.
 :Configuration:
   :file:`navstats.conf`
 :Logs:
-  :file:`maintengine.log`
+  :file:`navstats.log`
 
 
 netbiostracker
@@ -360,7 +360,7 @@ Receives and processes SNMP traps and notifications.
 
 *snmptrapd* listens to port 162 for incoming traps. When the snmptrapd receives
 a trap, it puts all the information in a trap object and sends the object to
-every *trap handler* stated in the ``traphandlers`` option of :file:`snmptrapd.conf`. It
+every *trap handler* stated in the ``handlermodules`` option of :file:`snmptrapd.conf`. It
 is then up to the *trap handler* to decide if it wants to process the trap or just
 discard it.
 
@@ -369,8 +369,9 @@ discard it.
 :Configuration:
    :file:`snmptrapd.conf`
 :Logs:
-  - :file:`snmptrapd.log`: logs regular log output from the daemon
-  - :file:`snmptraps.log`: logs details of all received traps
+  :file:`snmptrapd.log`. To log the details of every received trap as well,
+  set the ``nav.snmptrapd.traplog`` logger to ``DEBUG`` in the ``[levels]``
+  section of :file:`logging.conf`.
 
 
 thresholdmon

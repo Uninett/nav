@@ -101,7 +101,7 @@ Available options:
   be omitted if authentication is not required for searches, or the
   `lookupmethod` is `direct`.
 
-**managerpassword**
+**manager_password**
   .. versionadded:: 3.7
 
   Password needed to bind as the `manager` user.
@@ -145,7 +145,7 @@ A typical setup for Microsoft Active Directory would look more like this:
   basedn = ou=people,dc=example,dc=com
   lookupmethod = search
   manager = cn=John Doe,ou=people,dc=example,dc=com
-  managerpassword = secret
+  manager_password = secret
 
 Or, without a manager account, like this:
 
