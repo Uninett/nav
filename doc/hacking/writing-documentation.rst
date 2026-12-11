@@ -443,16 +443,13 @@ listed and reviewed from time to time:
 
 When the page is written:
 
-#. Add it to the ``toctree`` in :file:`using/reference/tools/index.rst`. The
-   first tool page also creates that directory and its landing page.
+Add a ``doclink`` to the tool's :file:`.tool` file. The tool's page header
+then shows a :guilabel:`?` icon next to its name, linking to the page. NAV
+serves the documentation under :file:`/doc/`:
 
-#. Add a ``doclink`` to the tool's :file:`.tool` file. The tool's page header
-   then shows a :guilabel:`?` icon next to its name, linking to the page. NAV
-   serves the documentation under :file:`/doc/`:
+.. code-block:: ini
 
-   .. code-block:: ini
-
-      doclink=/doc/using/reference/tools/business-reports.html
+   doclink=/doc/using/reference/tools/business-reports.html
 
 
 
