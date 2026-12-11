@@ -12,3 +12,4 @@ operators, and those developing integrations using the API.
    :maxdepth: 2
 
    using/reference
+   using/explanation
