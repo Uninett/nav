@@ -1,0 +1,301 @@
+:diataxis: reference
+:audience: operator
+
+=======================
+Alert message templates
+=======================
+
+.. index::
+   single: alert message templates
+   single: alertmsg
+   single: alerts; message templates
+   single: alerts; languages
+
+When NAV notifies a user about an alert, by email, SMS or Slack, the text of
+the notification comes from an *alert message template*. NAV ships English
+templates for all its predefined event and alert types. The templates can be
+changed, and templates can be added for new event and alert types, and for
+other languages. See :doc:`/using/howto/customize-alert-messages`.
+
+Alert message templates are not the same as :doc:`event templates
+</reference/event-templates>`. See
+:ref:`alert-message-templates-vs-event-templates` below.
+
+
+How alert message templates are used
+====================================
+
+The :program:`Event Engine` renders alert message templates at the moment it
+generates an alert. For each alert, it renders every template that matches the
+alert's event type and alert type, one for each combination of message type
+and language. It stores the resulting texts in the database, along with the
+alert.
+
+The :program:`Alert Engine` then picks the stored text that matches the
+notification channel and the recipient's preferred language, and sends it.
+The NAV web interface also uses the stored texts as short descriptions of
+alerts, e.g. in the status widgets and in ipdevinfo.
+
+This has some consequences:
+
+* Changing a template only affects alerts generated after the change. Texts
+  that have already been stored for existing alerts are never re-rendered.
+* A template can only use information that is available when the
+  :program:`Event Engine` generates the alert.
+* A message is only available in a language if a template for that language
+  existed when the alert was generated.
+* The :program:`Event Engine` caches templates it has already loaded. Changes
+  to an existing template take effect when the :program:`Event Engine` is
+  restarted.
+
+
+Location
+========
+
+The templates are located in the :file:`alertmsg/` directory of NAV's
+configuration directory. In a default installation from source, this is
+:file:`/usr/local/nav/etc/alertmsg/`.
+
+The directory contains one subdirectory per event type, and each
+subdirectory contains the templates for that event type's alert types. For
+example, the templates for ``boxState`` events look like this::
+
+  alertmsg/
+  ├── default-email.txt
+  ├── default-sms.txt
+  └── boxState/
+      ├── boxDown-email.txt
+      ├── boxDown-sms.txt
+      ├── boxUp-email.txt
+      ├── boxUp-sms.txt
+      └── ...
+
+For a list of all event and alert types, see :doc:`/reference/alerttypes`.
+
+
+File names
+----------
+
+Each template file is named according to this pattern::
+
+  <event-type>/<alert-type>-<message-type>[.<language>].txt
+
+``<event-type>``
+  The name of the event type, e.g. ``boxState``.
+
+``<alert-type>``
+  The name of the alert type, e.g. ``boxDown``, or ``default`` for a template
+  that applies to all alert types of the event type that have no templates
+  of their own.
+
+``<message-type>``
+  The kind of message the template produces, ``email`` or ``sms``. See
+  `Message types`_.
+
+``<language>``
+  Optional. The language of the template, as a two-letter language code,
+  e.g. ``no``. A template without a language code is an English template.
+  See `Languages`_.
+
+The file names are case sensitive.
+
+Some examples:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+
+   * - File name
+     - Used for
+   * - :file:`boxState/boxDown-email.txt`
+     - English email messages for ``boxDown`` alerts
+   * - :file:`boxState/boxDown-sms.no.txt`
+     - Norwegian SMS messages for ``boxDown`` alerts
+   * - :file:`whatsup/default-email.txt`
+     - English email messages for all ``whatsup`` alerts
+
+
+Template selection
+------------------
+
+When the :program:`Event Engine` generates an alert, it looks for templates
+in this order, and uses all the templates it finds at the first level where
+it finds any:
+
+1. :file:`<event-type>/<alert-type>-*.txt`, the templates for the alert's
+   alert type.
+2. :file:`<event-type>/default-*.txt`, the default templates for the alert's
+   event type.
+3. :file:`default-email.txt` and :file:`default-sms.txt` in the top
+   directory. These generic templates contain a dump of all the variables
+   that were available to the template. When they are used, the
+   :program:`Event Engine` also logs an error saying that no templates are
+   defined for the alert.
+
+The templates at each level replace those of the next level. They are not
+combined. E.g. if :file:`boxState/boxDown-email.txt` exists, but
+:file:`boxState/boxDown-sms.txt` does not, ``boxDown`` alerts get no SMS
+message, even if :file:`boxState/default-sms.txt` exists.
+
+
+Message types
+=============
+
+The :program:`Alert Engine` uses these message types:
+
+``email``
+  Used for email notifications. The first line of the rendered message is
+  used as the subject of the email, and the rest as the body. The first line
+  should start with ``Subject:``, which is removed from the subject::
+
+    Subject: Box {{netbox.sysname}} is down
+
+    Box {{netbox.sysname}} ({{netbox.ip}}) is down since {{time}}.
+
+``sms``
+  Used for SMS and Slack notifications, and as the short description of an
+  alert in the web interface. It should be short, preferably a single line::
+
+    box down {{netbox.sysname}} {{netbox.ip}}
+
+If an alert has no message of the type needed, the :program:`Alert Engine`
+falls back to another message for the alert.
+
+Templates with other message types are rendered and stored too, but the
+:program:`Alert Engine` only uses them through a notification dispatcher
+that asks for them.
+
+
+Languages
+=========
+
+Each user selects their preferred language for alert notifications in
+:menuselection:`Alert profiles --> Account details --> Groups and
+permissions`. The web interface offers English (``en``) and Norwegian
+(``no``).
+
+The :program:`Alert Engine` sends each user the message in their preferred
+language. If no message exists in that language, it falls back to an English
+message.
+
+NAV only ships English templates.
+
+
+Template format
+===============
+
+Alert message templates are plain text `Django templates
+<https://docs.djangoproject.com/en/5.2/ref/templates/language/>`_. All of
+Django's built-in template tags and filters are available. Leading and
+trailing whitespace is removed from the rendered message.
+
+Django's automatic HTML escaping is on, so characters like ``<``, ``>`` and
+``&`` in variables are escaped. The ``safe`` filter turns this off for a
+variable, e.g. ``{{ alert|safe }}``.
+
+
+Template variables
+------------------
+
+These variables are available in all alert message templates:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Variable
+     - Description
+   * - ``netbox``
+     - The :term:`netbox` the alert is about, as a
+       :py:class:`nav.models.manage.Netbox` object, e.g.
+       ``{{ netbox.sysname }}`` or ``{{ netbox.ip }}``. May be empty for
+       alerts that are not about a netbox.
+   * - ``device``
+     - The physical :term:`device` the alert is about, as a
+       :py:class:`nav.models.manage.Device` object, if any.
+   * - ``subid``
+     - The ID of the alert's subject within the netbox, e.g. the ID of an
+       interface or a module. Its meaning depends on the event type.
+   * - ``time``
+     - The time of the event.
+   * - ``event_type``
+     - The event type, as a :py:class:`nav.models.event.EventType` object.
+   * - ``alert_type``
+     - The name of the alert type.
+   * - ``state``
+     - The state of the event: ``s`` (start), ``e`` (end) or ``x``
+       (stateless).
+   * - ``value``
+     - The value of the event.
+   * - ``severity``
+     - The severity of the alert.
+   * - ``source``
+     - The NAV subsystem that posted the event, as a
+       :py:class:`nav.models.event.Subsystem` object.
+   * - ``event``
+     - The event the alert was generated from, as a
+       :py:class:`nav.models.event.EventQueue` object. E.g.
+       ``{{ event.get_subject }}`` gives the object the event is about, such
+       as an interface.
+   * - ``msgtype``
+     - The message type of the template being rendered, e.g. ``email``.
+   * - ``language``
+     - The language of the template being rendered, e.g. ``en``.
+   * - ``context_dump``
+     - A dump of all the variables available to the template.
+
+In addition, each variable attached to the event by the subsystem that posted
+it is available under its own name. Which variables these are depends on the
+event type. E.g. ``thresholdState`` events have the variables ``metric`` and
+``measured_value``, among others::
+
+  Subject: Threshold exceeded on {{ metric }}
+
+  A configured threshold rule was exceeded:
+
+  Metric: {{ metric }}
+  Time: {{ time }}
+  Value: {{ measured_value }}
+  Threshold: {{ alert|safe }}
+  {% if description %}Description: {{ description }}{% endif %}
+
+
+.. _alert-message-templates-vs-event-templates:
+
+Alert message templates and event templates
+===========================================
+
+NAV has two template systems for alerts, which are easily confused:
+
+.. list-table::
+   :header-rows: 1
+   :stub-columns: 1
+   :widths: 20 40 40
+
+   * -
+     - Alert message templates
+     - :doc:`Event templates </reference/event-templates>`
+   * - Purpose
+     - The text of alert notifications sent by email, SMS and Slack
+     - Extra details shown about an alert in the web interface
+   * - Location
+     - :file:`alertmsg/` in the configuration directory
+     - :file:`templates/alertmsg/` in the configuration directory
+   * - Format
+     - Plain text Django templates (:file:`.txt`)
+     - HTML Django templates (:file:`.html`)
+   * - Rendered
+     - Once, by the :program:`Event Engine` when the alert is generated
+     - Every time the alert is shown in the web interface
+   * - Changes apply to
+     - New alerts only
+     - All alerts, including existing ones
+
+
+Related documentation
+=====================
+
+* :doc:`/using/howto/customize-alert-messages`
+* :doc:`/reference/alerttypes`
+* :doc:`/reference/eventengine`
+* :doc:`/reference/event-templates`
