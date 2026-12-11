@@ -20,6 +20,9 @@ on:
       - '!changelog.d/**'
       - '!README.rst'
 
+permissions:
+  contents: read
+
 jobs:
   build-docker-compose:
     name: "Build docker-compose-based development environment"
@@ -27,7 +30,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: docker compose build
         run: |
@@ -63,7 +68,7 @@ jobs:
       - name: Send GitHub Action trigger data to Slack workflow
         id: slack
         if: ${{ failure() && steps.slack-secret-check.outputs.slack_available == 'true' }}
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           payload: |
             {
