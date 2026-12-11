@@ -19,17 +19,17 @@ While Sikt is still the main contributor to NAV, developing NAV to support the
 needs of the Norwegian higher education community, contributions from third
 parties are highly appreciated.
 
-We communicate mainly through mailing lists and GitHub_. At times, Sikt also
-arranges workshops and gatherings for its customers: Norwegian universities,
-university colleges and research institutions.
+We communicate mainly through GitHub_ issues, discussions and pull requests.
+The mailing lists remain an alternative for those who prefer email. At times,
+Sikt also arranges workshops and gatherings for its customers: Norwegian
+universities, university colleges and research institutions.
 
 To contribute:
 
 Go to https://nav.uninett.no/ and
 
-* Join the mailing lists.  The ``nav-dev`` mailing list in
-  particular is for discussing NAV development.  So far, this is a
-  low traffic list. We can only hope this will change ;-)
+* If you prefer email, join the mailing lists. The ``nav-dev`` mailing list
+  in particular is for discussing NAV development.
 * Get a copy of the latest development sources by cloning the
   Git-repository at GitHub_.
 * Take a look at the `project reports from previous development projects at
@@ -37,7 +37,7 @@ Go to https://nav.uninett.no/ and
   and others) - design specifications and other useful bits of historic NAV
   information is mostly to be found in these. Unfortunately, some of the
   oldest project documentation is in Norwegian only. Do not hesitate to ask
-  for help on the mailing lists.
+  for help on GitHub or the mailing lists.
 
 .. _submitting_patches:
 
@@ -45,20 +45,112 @@ Submitting pull requests / patches
 ----------------------------------
 
 Unless you are submitting one-off fixes for bugs and small issues,
-please take the time to discuss your change proposals on the
-**nav-dev** mailing list.  This will increase the chances of having
-your patches accepted.
+please take the time to discuss your change proposals with us first. This will
+increase the chances of having your patches accepted. We prefer a `GitHub
+issue`_ or `GitHub discussion`_ for this, but the ``nav-dev`` mailing list is
+also an option.
 
 Base your patches on the relevant Git branches. If you are submitting
-a patch for an issue that affects the *latest stable series*, base your patch
-on that series branch (``<major>.<minor>.x``). If you are submitting
-patches containing *new features*, base them on the ``master`` branch.
+a patch for a bug that affects the *latest stable series*, base your patch
+on that series branch (``<major>.<minor>.x``). Base everything else on the
+``master`` branch.
 
 Please submit your changes in the form of a **pull request** against the
 `official NAV Github repository`__. From there, we can review and
 comment on your changes. The entire CI test suite will be automatically
 run against your pull request, unless it only changes the documentation, and
 the automatic CLA signing process is initiated by the CLA Assistant.
+
+.. _pr-expectations:
+
+What we expect from a pull request
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Reviewing takes time, and our reviewers are few. To make the best use of
+their time, every pull request should:
+
+* **Follow the pull request template.** GitHub pre-fills the description of
+  a new pull request with our template. Fill in the description and the
+  contributor checklist. Only check the boxes for things you have actually
+  done. If an item does not apply, leave its box unchecked and strike through
+  its text. For example: ``* [ ] ~~Item text~~``. If you leave an item
+  unchecked for any other reason, explain why below it.
+* **Explain what the change does, and why.** Link to the issue it fixes, using
+  ``Fixes #<issue number>``. If the linked issue explains everything, you can
+  keep the description short.
+* **Be explained by its author.** You should be able to explain every change
+  in your pull request. You should also answer review comments yourself.
+* **Be based on the correct branch**, as explained above.
+* **Add or amend tests** for new or changed code. See `Testing and Continuous
+  Integration`_.
+* **Include a changelog fragment** in most cases. See `Adding a changelog
+  entry`_.
+* **Follow our coding style**, and add the license boilerplate header to new
+  Python files. See `Coding style`_ and `Python boilerplate headers`_.
+* **Have well-written commit messages.** See `Commit messages`_.
+* **Update the documentation** if the change affects how NAV is installed,
+  configured or used.
+* **Tell reviewers how to observe the change**, unless a linked issue already
+  does. List the commands to run, the URLs to visit or the steps to take in
+  the web interface. Changes to the user interface should include
+  screenshots from before and after the change.
+
+.. _commit-messages:
+
+Commit messages
+~~~~~~~~~~~~~~~
+
+Years from now, the commit log may be the only explanation of why the code
+looks the way it does. Please follow the guidelines in `How to Write a Git
+Commit Message`_. In short:
+
+* The subject line completes the sentence "If applied, this commit will ...".
+* The subject line starts with a capital letter, does not end with
+  punctuation, and is 50 characters or less.
+* A blank line separates the subject from the body, and the body is wrapped
+  at 72 characters.
+* The body explains *why* the change was made, whenever the subject line and
+  the diff do not make that obvious.
+
+We prefer a series of small, focused commits over one large commit.
+``fixup!`` and ``amend!`` commits are fine while a pull request is under
+review, but they must be squashed before it is merged. The CI check *Ensure
+no fixup! or amend! commits are present* will fail until they are.
+
+.. _ai-contributions:
+
+AI-assisted contributions
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You are welcome to use AI tools when contributing to NAV. That includes coding
+agents and large language models. However:
+
+* **You are the author.** Our `Contributor License Agreement`_ is an agreement
+  with you, as the owner of the copyright in your contribution. An AI tool
+  cannot be a party to that agreement, and it cannot be held responsible for
+  a contribution. AI tools can therefore not be credited as authors. Do not
+  add a ``Co-authored-by`` trailer (or similar) that names an AI tool.
+* **You must understand your contribution**, as explained above. Code written
+  by an AI tool is no exception.
+* **A human must be in the loop.** We may close pull requests that an agent
+  has opened on its own, with no human prepared to take part in the review.
+* **Disclosure is appreciated.** If AI tools did a significant part of the
+  work, please say so in the pull request description. It helps reviewers know
+  what to look for.
+
+All the other guidelines on this page apply equally to AI-assisted
+contributions.
+
+.. _closing-prs:
+
+Pull requests that do not follow these guidelines
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Maintainers may close a pull request without a detailed review if it does
+not follow the guidelines above. Examples are a pull request that ignores the
+template, or one whose author cannot explain the change. This is not a
+judgment of you as a contributor. Once you have addressed the problems, feel
+free to open a new pull request. You can also ask us to reopen the old one.
 
 
 Contributor License Agreement
@@ -108,10 +200,14 @@ Adding a changelog entry
 
 We are using `towncrier`_ to automatically produce the changelog from separate files
 at the time of a release. These files can be found in the folder :file:`changelog.d/`.
-Every entry should explain what a change does in terms that are understandable for end
-users.
+Every entry should explain what a change does in terms its audience will
+understand. Depending on the change, that audience may be NAV users or NAV
+developers.
 
-When creating a pull request you should also add such a file.
+When creating a pull request you should also add such a file. This includes
+changes that affect NAV developers, not just NAV users. Some changes need no
+changelog entry, but there is no fixed rule for which ones. When in doubt, add
+one. The reviewer has the final say.
 
 The name of the file consists of three parts separated by a period:
 
@@ -134,7 +230,11 @@ changelog text as content or you can use towncrier to create such a file as foll
    $ towncrier create -c "Changelog content" 214.added.md
 
 When opening a pull request there will be a check to make sure that a news fragment is
-added and it will fail if it is missing.
+added and it will fail if it is missing. If a change needs no changelog
+entry, the ``nonews`` label must be added to the pull request to skip the
+check. Only maintainers can add labels. If you are an external contributor,
+explain in the pull request why you think no entry is needed. A maintainer
+will add the label if they agree.
 
 .. _towncrier: https://towncrier.readthedocs.io/
 
@@ -584,6 +684,8 @@ will by default only be available when logged in as a NAV administrator.
 
 .. _GitHub: https://github.com/Uninett/nav
 __ Github_
+.. _GitHub issue: https://github.com/Uninett/nav/issues
+.. _GitHub discussion: https://github.com/Uninett/nav/discussions
 .. _RequireJS: http://requirejs.org/
 .. _Git: https://git-scm.com/
 .. _pytest: http://pytest.org/
@@ -597,3 +699,4 @@ __ Github_
 .. _Ruff: https://docs.astral.sh/ruff/
 .. _SonarCloud: https://sonarcloud.io/
 .. _devcontainers: https://containers.dev/
+.. _How to Write a Git Commit Message: https://cbea.ms/git-commit/
