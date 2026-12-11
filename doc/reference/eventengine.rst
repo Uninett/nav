@@ -38,6 +38,10 @@ of alerts. The default configuration looks somewhat like this:
 .. literalinclude:: ../../python/nav/etc/eventengine.conf
    :language: ini
 
+The texts of the alert messages that the :program:`Event Engine` generates
+are configured by templates in the :file:`alertmsg/` directory. See
+:doc:`/using/reference/configuration/alert-message-templates`.
+
 .. _severity_levels:
 
 Alert severity

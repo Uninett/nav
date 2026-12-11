@@ -70,7 +70,8 @@ recipients.
   daemon
 :Configuration:
   - :file:`alertengine.conf`
-  - alert templates are defined in the config directory :file:`alertmsg/`
+  - alert templates are defined in the config directory :file:`alertmsg/`,
+    see :doc:`/using/reference/configuration/alert-message-templates`
 :Logs:
   :file:`alertengine.log`
 
