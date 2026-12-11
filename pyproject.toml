@@ -97,7 +97,10 @@ test = [
     "toml",
     "whisper>=0.9.9",
 ]
-docs = ["sphinx_rtd_theme>=2.0.0"]
+docs = [
+    "sphinx_rtd_theme>=2.0.0",
+    "sphinx-reredirects>=1.1.0",
+]
 
 [project.urls]
 Homepage = "https://nav.uninett.no/"
