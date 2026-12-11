@@ -141,7 +141,10 @@ The pages in :file:`using/reference/tools/` are NAV's user manual. Write them
 for the people using each tool, who may not be able to change NAV's
 configuration. When a tool's behaviour depends on configuration, link to the
 page in :file:`using/reference/configuration/` that describes it, instead of
-describing the configuration in the tool's page.
+describing the configuration in the tool's page. The landing page in
+:file:`using/reference/tools/` lists the tool pages with a ``:glob:``
+toctree, so a new tool page is listed without changing the landing page,
+and pull requests that add different tools do not conflict.
 
 Today, most pages are still organized under the older :file:`intro/`,
 :file:`howto/`, :file:`reference/` and :file:`hacking/` directories, and many
@@ -166,6 +169,8 @@ When you **add a new page**:
 * If that directory does not exist yet, create it, along with a landing page
   for it. A landing page should read like an overview: introduce what the
   section contains, instead of only listing links.
+* Add it to the ``toctree`` of the directory's landing page, unless the
+  landing page lists its pages with ``:glob:``.
 * Add the metadata fields described in `Marking a page's kind and
   audience`_.
 
