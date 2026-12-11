@@ -11,4 +11,5 @@ operators, and integrators using the REST API.
 .. toctree::
    :maxdepth: 2
 
+   howto/index
    reference/index

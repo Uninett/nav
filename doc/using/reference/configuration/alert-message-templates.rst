@@ -15,7 +15,7 @@ When NAV notifies a user about an alert, by email, SMS or Slack, the text of
 the notification comes from an *alert message template*. NAV ships English
 templates for all its predefined event and alert types. The templates can be
 changed, and templates can be added for new event and alert types, and for
-other languages.
+other languages. See :doc:`/using/howto/customize-alert-messages`.
 
 Alert message templates are not the same as :doc:`event templates
 </reference/event-templates>`. See
@@ -295,6 +295,7 @@ NAV has two template systems for alerts, which are easily confused:
 Related documentation
 =====================
 
+* :doc:`/using/howto/customize-alert-messages`
 * :doc:`/reference/alerttypes`
 * :doc:`/reference/eventengine`
 * :doc:`/reference/event-templates`
