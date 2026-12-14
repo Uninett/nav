@@ -12,3 +12,4 @@ understand the data NAV collects and the results it shows.
    :maxdepth: 1
 
    explanation/ip-and-mac-logging
+   explanation/users-and-privileges
