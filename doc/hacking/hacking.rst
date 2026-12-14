@@ -79,8 +79,9 @@ their time, every pull request should:
 * **Explain what the change does, and why.** Link to the issue it fixes, using
   ``Fixes #<issue number>``. If the linked issue explains everything, you can
   keep the description short.
-* **Be explained by its author.** You should be able to explain every change
-  in your pull request. You should also answer review comments yourself.
+* **Be fully understood by its author.** You should be able to explain every
+  change in your pull request. You should also answer review comments
+  yourself.
 * **Be based on the correct branch**, as explained above.
 * **Add or amend tests** for new or changed code. See `Testing and Continuous
   Integration`_.
