@@ -49,7 +49,9 @@ NAME_RE = re.compile(
     rf"then_(?:{_SUBJECT_WORD})+should_[a-z0-9_]*[a-z0-9]$"
 )
 DOCS_URL = "https://nav.readthedocs.io/en/latest/hacking/hacking.html#test-naming"
-TEST_DEF_RE = re.compile(r"^\+\s*def (test_\w+)\(")
+_TEST_DEF = r"\s*(?:async\s+)?def (test_\w+)\("
+TEST_DEF_RE = re.compile(r"^\+" + _TEST_DEF)
+FILE_TEST_DEF_RE = re.compile(_TEST_DEF)
 TEST_FILE_RE = re.compile(r"^tests/.*\.py$")
 
 # Matches: +++ b/tests/some/path.py
@@ -127,7 +129,7 @@ def get_diff_files(files: list[str]) -> str:
             with open(path) as f:
                 for line in f:
                     stripped = line.rstrip()
-                    if re.match(r"\s*def test_\w+\(", stripped):
+                    if FILE_TEST_DEF_RE.match(stripped):
                         lines.append(f"+{stripped}")
         except FileNotFoundError:
             print(f"File not found: {path}", file=sys.stderr)

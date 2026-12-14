@@ -75,6 +75,35 @@ class TestCheckName:
             assert checker.check_name(example), example
 
 
+class TestGetNewTestNamesFromDiff:
+    @pytest.mark.parametrize("keyword", ["def", "async def"])
+    def test_when_diff_adds_test_then_it_should_find_it(self, checker, keyword):
+        diff = (
+            f"+++ b/tests/foo_test.py\n+    {keyword} test_when_x_then_it_should_y():\n"
+        )
+
+        assert checker.get_new_test_names_from_diff(diff) == [
+            ("tests/foo_test.py", "test_when_x_then_it_should_y")
+        ]
+
+
+class TestGetDiffFiles:
+    @pytest.mark.parametrize("keyword", ["def", "async def"])
+    def test_when_file_has_test_then_it_should_include_it(
+        self, checker, keyword, tmp_path, monkeypatch
+    ):
+        test_file = tmp_path / "tests" / "foo_test.py"
+        test_file.parent.mkdir()
+        test_file.write_text(f"{keyword} test_when_x_then_it_should_y():\n    pass\n")
+        monkeypatch.chdir(tmp_path)
+
+        diff = checker.get_diff_files(["tests/foo_test.py"])
+
+        assert checker.get_new_test_names_from_diff(diff) == [
+            ("tests/foo_test.py", "test_when_x_then_it_should_y")
+        ]
+
+
 @pytest.fixture(scope="module")
 def checker():
     """Returns the checks/check_test_names.py script, loaded as a module"""
