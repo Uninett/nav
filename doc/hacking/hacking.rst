@@ -582,6 +582,81 @@ To run only the functional browser tests:
    $ tox run -e integration-py311-django52 -- tests/functional
    ...
 
+.. _test-naming:
+
+Naming tests
+------------
+
+A test's name should say what behavior it checks, so that a failing test tells
+you what went wrong. Python test functions and methods are named after this
+pattern:
+
+.. code-block:: text
+
+   test_given_<state>_when_<event>_then_<subject>_should_<outcome>
+
+* ``given_<state>`` describes a state that is set up before the test acts.
+* ``when_<event>`` describes something that happens, or a state (see below).
+* ``<subject>`` is what is being tested. Use ``it`` if the test class already
+  names the function under test. Otherwise, use the function's name.
+* ``<outcome>`` is what the subject should do, or what should be true
+  afterwards.
+
+You can leave out either the ``given`` part or the ``when`` part, but not
+both. One of them is usually enough. There is no need to agonize over which
+one to use, since ``when`` reads naturally for states too:
+
+.. code-block:: python
+
+   class TestHasOverdueCallbacks:
+       def test_when_queue_is_empty_then_it_should_return_false(self, engine): ...
+
+
+   class TestLoadNewEventsYieldBehavior:
+       def test_when_callbacks_are_overdue_then_it_should_break_early(self, engine): ...
+
+Use both parts when a test sets up a state and then triggers an event. The
+event must be something other than a call to the subject:
+
+.. code-block:: python
+
+   def test_given_cached_entry_when_ttl_has_passed_then_get_should_return_none(): ...
+
+A ``when`` part that only describes a call to the subject repeats the subject.
+In a ``TestRefresh`` class, ``test_given_expired_token_then_it_should_raise_error``
+says everything that
+``test_given_expired_token_when_refreshing_then_it_should_raise_error`` does.
+
+Descriptive names get long, and that is fine. Ruff complains about lines that
+exceed the line length limit (rule E501). A long test name can make a ``def``
+line do that. Such a name is a good reason to break the rule, so don't shorten
+the name to please the linter. Instead, silence the rule for that line by
+adding ``# noqa: E501`` to it:
+
+.. code-block:: python
+
+   def test_given_unreachable_device_when_poll_times_out_then_get_should_retry_with_exponential_backoff(  # noqa: E501
+       device,
+   ): ...
+
+Much of NAV's test suite predates this convention, so many existing tests do
+not follow it. New tests should. Renaming existing tests is also worthwhile
+when you are changing those tests or the code they cover anyway.
+
+When a pull request adds tests whose names do not follow the convention, our
+CI posts a comment that lists them. The comment does not block the pull
+request. The check verifies the structure of a name, but it cannot tell
+whether the name describes the test well. It is only a guideline, and it will
+sometimes be wrong. Whether a test name is acceptable is at the reviewer's
+discretion.
+
+You can run the same check locally before pushing. Use the branch your pull
+request targets as the base, and make sure your copy of it is up to date:
+
+.. code-block:: console
+
+   $ python3 checks/check_test_names.py --base master
+
 
 Javascript testing
 ------------------
