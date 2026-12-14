@@ -86,8 +86,9 @@ their time, every pull request should:
   change in your pull request. You should also answer review comments
   yourself.
 * **Be based on the correct branch**, as explained above.
-* **Add or amend tests** for new or changed code. See `Testing and Continuous
-  Integration`_.
+* **Add or amend tests** for new or changed code, and name them according to
+  our convention. See `Testing and Continuous Integration`_ and `Naming
+  tests`_.
 * **Include a changelog fragment** in most cases. See `Adding a changelog
   entry`_.
 * **Follow our coding style**, and add the license boilerplate header to new
