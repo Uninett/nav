@@ -127,11 +127,11 @@ AI-assisted contributions
 You are welcome to use AI tools when contributing to NAV. That includes coding
 agents and large language models. However:
 
-* **You are the author.** Our `Contributor License Agreement`_ is an agreement
-  with you, as the owner of the copyright in your contribution. An AI tool
-  cannot be a party to that agreement, and it cannot be held responsible for
-  a contribution. AI tools can therefore not be credited as authors. Do not
-  add a ``Co-authored-by`` trailer (or similar) that names an AI tool.
+* **You are the author.** Every contributor must sign our `Contributor License
+  Agreement`_ before we can merge their work. An AI tool cannot sign it, and
+  it cannot be held responsible for a contribution. AI tools can therefore not
+  be credited as authors. Do not add a ``Co-authored-by`` trailer (or similar)
+  that names an AI tool.
 * **You must understand your contribution**, as explained above. Code written
   by an AI tool is no exception.
 * **A human must be in the loop.** We may close pull requests that an agent
