@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Check that new test method names follow the given/when/then/it_should convention.
+"""Check that new test names follow NAV's test naming convention.
 
-Scans git diff for newly added test methods and warns if they lack
-convention keywords (given, when, then, should).
+The convention is documented in the Hacker's guide:
+
+    test_given_<state>_when_<event>_then_<subject>_should_<outcome>
+
+Either the ``given`` or the ``when`` part may be left out, but not both.
+
+Scans git diff for newly added tests and warns about names that do not
+have this structure.
 
 Usage:
     # Check staged changes (pre-commit)
@@ -24,8 +30,25 @@ import re
 import subprocess
 import sys
 
-KEYWORDS = {"given", "when", "then"}
-PHRASE_KEYWORDS = {"it_should"}
+NAMING_PATTERN = "test_given_<state>_when_<event>_then_<subject>_should_<outcome>"
+OPTIONAL_PARTS_RULE = (
+    "You can leave out either the given or the when part, but not both."
+)
+EXAMPLES = (
+    "test_when_queue_is_empty_then_it_should_return_false",
+    "test_given_cached_entry_when_ttl_has_passed_then_get_should_return_none",
+)
+# Words of a name part, each with its trailing underscore. A given or when part
+# ends where ``then`` begins, and the subject ends where ``should`` begins.
+# Other keywords may appear inside a part, as in ``when_value_is_given``.
+_CONDITION_WORD = r"(?!then_)[a-z0-9]+_"
+_SUBJECT_WORD = r"(?!should_)[a-z0-9]+_"
+NAME_RE = re.compile(
+    rf"^test_(?P<given>given_(?:{_CONDITION_WORD})+)?"
+    rf"(?P<when>when_(?:{_CONDITION_WORD})+)?"
+    rf"then_(?:{_SUBJECT_WORD})+should_[a-z0-9_]*[a-z0-9]$"
+)
+DOCS_URL = "https://nav.readthedocs.io/en/latest/hacking/hacking.html#test-naming"
 TEST_DEF_RE = re.compile(r"^\+\s*def (test_\w+)\(")
 TEST_FILE_RE = re.compile(r"^tests/.*\.py$")
 
@@ -56,12 +79,13 @@ def get_new_test_names_from_diff(diff: str) -> list[tuple[str, str]]:
 
 
 def check_name(name: str) -> bool:
-    """Return True if the test name contains at least one convention keyword."""
-    lower = name.lower()
-    parts = set(lower.split("_"))
-    if parts & KEYWORDS:
-        return True
-    return any(phrase in lower for phrase in PHRASE_KEYWORDS)
+    """Return True if the test name follows the naming convention.
+
+    The name must have the structure of ``NAMING_PATTERN``, with at least one of
+    the ``given`` and ``when`` parts. Letter case is ignored.
+    """
+    match = NAME_RE.match(name.lower())
+    return bool(match and (match["given"] or match["when"]))
 
 
 def get_diff_staged() -> str:
@@ -112,25 +136,23 @@ def get_diff_files(files: list[str]) -> str:
 
 def format_plain(violations, total):
     lines = [
-        f"{len(violations)} of {total} new test name(s) missing"
-        " convention keywords (given/when/then/it_should):\n"
+        f"{len(violations)} of {total} new test name(s) do not follow"
+        " the naming convention:\n"
     ]
     for filepath, name in violations:
         lines.append(f"  {filepath}: {name}")
-    lines.append(
-        "\nConsider rephrasing with given/when/then/it_should, e.g.:"
-        "\n  test_when_no_incidents_then_returns_empty_list"
-        "\n  test_it_should_create_incident_with_set_description"
-        "\n  test_given_expired_token_when_refreshing_then_raises_error"
-    )
+    lines.append(f"\nTest names should follow the pattern {NAMING_PATTERN}.")
+    lines.append(f"{OPTIONAL_PARTS_RULE} Examples:")
+    lines.extend(f"  {example}" for example in EXAMPLES)
+    lines.append(f"\nSee {DOCS_URL}")
     return "\n".join(lines)
 
 
 def format_markdown(violations, total):
     lines = [
         "> [!WARNING]",
-        f"> **{len(violations)}** of **{total}** new test names are missing"
-        " convention keywords (`given`/`when`/`then`/`it_should`)",
+        f"> **{len(violations)}** of **{total}** new test names do not follow"
+        f" our [test naming convention]({DOCS_URL})",
         "",
         "| File | Test name |",
         "|------|-----------|",
@@ -143,15 +165,13 @@ def format_markdown(violations, total):
             "<details>",
             "<summary>Why am I seeing this?</summary>",
             "",
-            "Test names should follow a loose **given/when/then** pattern with"
-            " keywords like `given`, `when`, `then`, or `it_should`."
+            f"Test names should follow the pattern `{NAMING_PATTERN}`."
+            f" {OPTIONAL_PARTS_RULE}"
             " This is a suggestion, not a blocker."
-            " The check runs on new test methods added in this PR.",
+            " The check runs on new tests added in this PR.",
             "",
             "Examples:",
-            "- `test_when_no_incidents_then_returns_empty_list`",
-            "- `test_it_should_create_incident_with_set_description`",
-            "- `test_given_expired_token_when_refreshing_then_raises_error`",
+            *(f"- `{example}`" for example in EXAMPLES),
             "</details>",
         ]
     )
