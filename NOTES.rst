@@ -8,6 +8,24 @@ existing bug reports, go to https://github.com/uninett/nav/issues .
 To see an overview of upcoming release milestones and the issues they resolve,
 please go to https://github.com/uninett/nav/milestones .
 
+Unreleased
+==========
+
+Collection of client authentication sessions from Cisco switches
+-----------------------------------------------------------------
+
+:program:`ipdevpoll` can now collect the client authentication sessions
+(802.1X, MAB and web authentication) active on Cisco switch ports, including
+any VLANs the clients were dynamically assigned.  The sessions are stored in
+the database, but are not yet shown in the web interface or API.
+
+Existing installations must update :file:`ipdevpoll.conf` to enable this: add
+``cisco_access_sessions=`` to the ``[plugins]`` section, and add the new
+``[job_access_sessions]`` section.  See
+:ref:`ipdevpoll-access-sessions` for the job definition, and for the
+``collect_client_identity`` option, which also collects client MAC addresses
+and user names.
+
 NAV 5.19
 ========
 
