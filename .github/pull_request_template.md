@@ -22,7 +22,7 @@ Please read [what we expect from a pull request](https://nav.readthedocs.io/en/l
 first. Pull requests that do not follow these guidelines may be closed without a detailed review.
 
 <!-- Add an "X" inside the brackets to confirm -->
-<!-- If an item does not apply, leave the box unchecked and strike through the text: * [ ] ~~Item text~~ -->
+<!-- If an item does not apply, strike through the whole item, checkbox included: * ~~[ ] Item text~~ -->
 <!-- If you leave an item unchecked for any other reason, please explain why below it. -->
 
 * [ ] Added a changelog fragment for [towncrier](https://nav.readthedocs.io/en/latest/hacking/hacking.html#adding-a-changelog-entry)
