@@ -24,6 +24,8 @@ from nav.ipdevpoll import Plugin, shadows
 from nav.mibs.snmpv2_mib import Snmpv2Mib
 
 PATTERNS = [
+    # Junos releases have suffixes like -S8.13 that the generic patterns drop
+    re.compile(r"JUNOS\s+(?P<version>[0-9][0-9A-Za-z.-]*)", re.IGNORECASE),
     re.compile(r"Version (?P<version>[^,]+)"),
     re.compile(r"V(?P<version>[0-9]+[0-9A-Za-z.]*)"),
     re.compile(r"SW:(?P<version>v?[0-9]+[0-9A-Za-z.]*)"),
