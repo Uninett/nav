@@ -160,6 +160,68 @@ configuration. The following settings can be configured for jobs:
   run at any given time.
 
 
+.. _ipdevpoll-arp-cam:
+
+ARP and CAM logging
+===================
+
+.. index::
+   single: ARP; collection
+   single: CAM; collection
+
+The ARP and CAM logs searched by Machine Tracker are collected by two of the
+default jobs. Why the logs work the way they do is explained in
+:doc:`/using/explanation/ip-and-mac-logging`.
+
+ARP log
+-------
+
+:Job: ``ip2mac``, every 30 minutes by default
+:Plugins: ``paloaltoarp``, ``arp``
+:Devices: :term:`IP devices <IP device>` in the *GW* and *GSW* categories,
+  and Palo Alto firewalls in any category
+
+The ``arp`` plugin reads the IPv4 ARP cache and IPv6 neighbor cache through
+SNMP, from these MIB tables:
+
+* ``ipNetToPhysicalTable`` and ``ipNetToMediaTable`` from IP-MIB (RFC 4293),
+  which are both read and combined. The former covers both IPv4 and IPv6,
+  the latter only IPv4.
+* ``ipv6NetToMediaTable`` from IPV6-MIB (RFC 2465), if IP-MIB gave no IPv6
+  addresses.
+* ``cInetNetToMediaTable`` from CISCO-IETF-IP-MIB, if there are still no IPv6
+  addresses.
+
+The ``paloaltoarp`` plugin reads the ARP table of Palo Alto firewalls through
+their API instead. It is used for devices with an HTTP API management profile
+whose service is *Palo Alto ARP* (see :doc:`/reference/management-profiles`).
+
+Each ARP record stores the router, IP address, MAC address and prefix.
+
+Open ARP records are closed when:
+
+* the router no longer reports the mapping,
+* the router has been down for more than 30 minutes, by the
+  :program:`dbclean` cron job (see :doc:`/reference/backend-processes`), or
+* the router, or the prefix, is deleted from NAV.
+
+CAM log
+-------
+
+:Job: ``topo``, every 15 minutes by default
+:Plugins: ``cam``
+:Devices: Switches, through Q-BRIDGE-MIB or BRIDGE-MIB
+
+Only access ports are logged. Ports where NAV sees the MAC address of another
+IP device it monitors are not, unless ``log_unmanaged_neighbor_macs`` is
+enabled (see `Section [cam]`_).
+
+Open CAM records are closed when the switch no longer reports the mapping, or
+when the switch is deleted from NAV. They are not closed while the switch is
+unreachable. A closed CAM record is reopened if the same MAC address is seen
+on the same port within the next two collections.
+
+
 .. _ipdevpoll-multiprocess:
 
 Multiprocess mode
