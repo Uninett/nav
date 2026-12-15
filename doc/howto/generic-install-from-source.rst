@@ -245,8 +245,10 @@ Then build the documentation into :file:`build/sphinx/html/`::
 
   sphinx-build doc/ build/sphinx/html/
 
-If you want to serve this documentation on your NAV web server, you should copy
-the :file:`html` directory to a suitable location and make sure that location is served
-as ``/doc`` on the web server.  If using the example Apache configuration
-(:file:`apache.conf.example`), there is a define named ``documentation_path``,
-which can be set to point to this file system location.
+If you want to serve this documentation on your NAV web server, copy the
+:file:`html` directory to a suitable location, for example
+:file:`/usr/share/nav/doc/html`, and make sure it is served as ``/doc`` on the
+web server. If you use the example Apache configuration
+(:file:`apache.conf.example`), set its ``documentation_path`` define to the
+directory that *contains* :file:`html`, e.g. :file:`/usr/share/nav/doc`.
+Apache appends ``/html`` itself.
