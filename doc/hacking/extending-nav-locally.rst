@@ -52,5 +52,5 @@ existing NAV site on upgrades.
 
 
 See :doc:`web-interface-customization` for information on more integrated ways
-to hook into NAV.
-
+to hook into NAV, and :doc:`/api/searchproviders` for adding your own search
+providers to the NAVbar.

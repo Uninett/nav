@@ -47,7 +47,8 @@ class SearchProvider(object):
     To implement this interface, all that is needed is to inherit from this
     class, set some class attributes and override the fetch_results() method.
     The query, as entered by the end-user will be available in the
-    ``self.query`` variable.
+    ``self.query`` variable. Matches must be stored in the ``self.results``
+    list.
     """
 
     name = "SearchProvider"
@@ -56,10 +57,12 @@ class SearchProvider(object):
     headers = (('Column title', 'result instance attribute name'),)
     """Defines the result table columns; what the column titles should be,
     and which attribute from the SearchResult.inst object to extract the
-    values for this column from. """
+    values for this column from. Attribute lookups can be chained using dots
+    (e.g. ``netbox.sysname``)."""
 
     link = 'id'
-    """The title of the result column to put hyperlinks in"""
+    """The title (not the attribute name) of the result column to put
+    hyperlinks in"""
 
     def __init__(self, query=""):
         """
@@ -71,11 +74,12 @@ class SearchProvider(object):
 
     def fetch_results(self):
         """
-        Fetches and returns results based on ``self.query``.
+        Fetches results based on ``self.query``.
 
-        :returns: A list of :py:class:`nav.web.info.searchproviders.SearchResult`
-            instances.
-
+        Called by the constructor. Implementations must store their results
+        in ``self.results``, as a list of
+        :py:class:`nav.web.info.searchproviders.SearchResult` instances. The
+        return value of this method is ignored.
         """
         raise NotImplementedError
 
