@@ -22,9 +22,8 @@
   </style>
   <script>
    require(["src/webfront"]);
-   NAV.preference_keys = NAV.preference_keys || {};
-   NAV.preference_keys.widget_display_density = '{{ request.user.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY }}';
    NAV.urls.dashboard_index = "{% url 'dashboard-index' %}";
+   NAV.urls.set_widget_display_density = "{% url 'set-widget-display-density' %}";
   </script>
 {% endblock %}
 

@@ -163,20 +163,17 @@ require([
 
     /** Change display density for widgets and save it */
     function addDisplayDensityListener() {
-        var preferenceData = {};
         $('#widgets-layout-compact').on('click', function (event) {
             $navletsContainer.find('> .row').addClass('collapse');
             $navletsContainer.addClass('compact');
-            preferenceData[NAV.preference_keys.widget_display_density] = 'compact';
             $('.widgets-layout-toggler').toggleClass('hide');
-            $.get(NAV.urls.set_account_preference, preferenceData);
+            $.post(NAV.urls.set_widget_display_density, {density: 'compact'});
         });
         $('#widgets-layout-normal').on('click', function (event) {
             $navletsContainer.find('> .row').removeClass('collapse');
             $navletsContainer.removeClass('compact');
-            preferenceData[NAV.preference_keys.widget_display_density] = 'normal';
             $('.widgets-layout-toggler').toggleClass('hide');
-            $.get(NAV.urls.set_account_preference, preferenceData);
+            $.post(NAV.urls.set_widget_display_density, {density: 'normal'});
         });
     }
 

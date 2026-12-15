@@ -24,6 +24,19 @@
     {% include 'nav_header.html' %}
   {% endwith %}
 
+  {% if legacy_filter_ignored %}
+    <div id="legacy-status-filter-warning" class="alert-box warning with-icon"
+         data-nav-alert>
+      Your saved default status filter was created by an older version of NAV and
+      has been ignored for security reasons. To get it back, set up the filter you
+      want in the status filter panel, and click
+      <em>Save as my default status filter</em>. Until you do, this message appears
+      every time you open the status page. Once you have saved, close this message
+      and it will not come back.
+      <a href="#" class="close" role="button" aria-label="Dismiss this warning">&times;</a>
+    </div>
+  {% endif %}
+
   <div id="status-page" class="hidden">
 
     {# Form for filtering events #}

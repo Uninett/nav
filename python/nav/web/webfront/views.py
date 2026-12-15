@@ -29,6 +29,7 @@ from django.contrib.auth import authenticate, login as django_login
 from django.http import (
     HttpRequest,
     HttpResponse,
+    HttpResponseBadRequest,
     HttpResponseForbidden,
     HttpResponseRedirect,
     JsonResponse,
@@ -45,6 +46,7 @@ from django_htmx.http import (
 
 from nav.auditlog.models import LogEntry
 from nav.models.profiles import (
+    Account,
     AccountDashboard,
     AccountDashboardSubscription,
     AccountDefaultDashboard,
@@ -83,6 +85,8 @@ COLUMNS_MAPPER = {
     '3': 'medium-4',
     '4': 'medium-3',
 }
+
+WIDGET_DISPLAY_DENSITIES = ("normal", "compact")
 
 
 def index(request, did=None):
@@ -539,10 +543,15 @@ def save_links(request):
     return HttpResponseRedirect(reverse('webfront-preferences'))
 
 
-def set_account_preference(request):
-    """Set account preference using url attributes"""
+@require_POST
+def set_widget_display_density(request):
+    """Sets the dashboard widget display density preference of the account"""
+    density = request.POST.get("density")
+    if density not in WIDGET_DISPLAY_DENSITIES:
+        return HttpResponseBadRequest("Invalid display density")
+
     account = get_account(request)
-    account.preferences.update(request.GET.dict())
+    account.preferences[Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY] = density
     account.save()
     return HttpResponse()
 

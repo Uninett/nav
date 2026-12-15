@@ -115,9 +115,9 @@ urlpatterns = [
         name='webfront-preferences-changepassword',
     ),
     path(
-        'accounts/set_account_preference',
-        views.set_account_preference,
-        name='set-account-preference',
+        'accounts/widget-display-density',
+        views.set_widget_display_density,
+        name='set-widget-display-density',
     ),
     path('qr-code/', views.qr_code, name='webfront-qr-code'),
 ]

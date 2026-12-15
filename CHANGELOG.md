@@ -11,6 +11,42 @@ This project uses [*towncrier*](https://towncrier.readthedocs.io/) and the chang
 
 <!-- towncrier release notes start -->
 
+## [5.19.3] - 2026-12-15
+
+### Security
+
+- Fixed a remote code execution vulnerability, where a logged-in user, or a
+  link followed by a logged-in user, could store a crafted status page filter
+  that ran arbitrary code on the NAV server when the status page was opened.
+  Saved status filters are now stored as plain data, and filters saved by
+  earlier versions are ignored, with a warning on the status page for users who
+  had one; see the release notes for the behaviour change this implies.
+  (GHSA-g2c8-9m3p-28mr)
+
+### Fixed
+
+- The dashboard no longer sometimes fails to make widgets draggable because
+  jQuery was loaded twice.
+  ([#4187](https://github.com/Uninett/nav/issues/4187))
+- Made auditlogging of account creation through remote user backend more
+  similar to other account creation
+  ([#4240](https://github.com/Uninett/nav/issues/4240))
+- Report the actual reason when `nav` cannot read or update the crontab of the
+  NAV user, instead of crashing with a traceback.
+  ([#4267](https://github.com/Uninett/nav/issues/4267))
+- Fixed broken summary in audit-log for remote-user account creation
+  ([#4271](https://github.com/Uninett/nav/issues/4271))
+- Fixed truncated software versions for some Juniper devices, such as SRX
+  firewalls (e.g. `23.4R2` instead of `23.4R2-S8.13`). Expect one software
+  upgrade event for each corrected device after upgrading NAV.
+  ([#4286](https://github.com/Uninett/nav/issues/4286))
+- Fixed Python warnings cluttering the command line help output embedded in the
+  documentation. ([#4288](https://github.com/Uninett/nav/issues/4288))
+- Removed a leftover debug `print()` from the `ALCATEL-IND1-PORT-MIB` sensor
+  discovery. In multiprocess mode it wrote to the ipdevpoll worker's AMP
+  channel, corrupting it and causing workers to be lost and jobs to fail.
+
+
 ## [5.19.2] - 2026-10-19
 
 ### Security

@@ -2,7 +2,63 @@
 
 from unittest import TestCase
 
+import pytest
+
 from nav.ipdevpoll.plugins.system import parse_version
+
+# Real sysDescr values from Junos devices, mapped to their full release names
+JUNOS_SYSDESCRS = [
+    pytest.param(
+        "Juniper Networks, Inc. srx380-poe-ac internet router, kernel JUNOS 23.4R2-S8.13, Build date: 2026-09-11 03:36:45 UTC Copyright (c) 1996-2026 Juniper Networks, Inc.",
+        "23.4R2-S8.13",
+        id="srx380",
+    ),
+    pytest.param(
+        "Juniper Networks, Inc. ex2200-48t-4g Ethernet Switch, kernel JUNOS 12.3R12-S21, Build date: 2022-03-02 16:26:30 UTC Copyright (c) 1996-2022 Juniper Networks, Inc.",
+        "12.3R12-S21",
+        id="ex2200",
+    ),
+    pytest.param(
+        "Juniper Networks, Inc. ex4300-48t Ethernet Switch, kernel JUNOS 18.4R2-S3, Build date: 2019-12-26 21:46:32 UTC Copyright (c) 1996-2019 Juniper Networks, Inc.",
+        "18.4R2-S3",
+        id="ex4300",
+    ),
+    pytest.param(
+        "Juniper Networks, Inc. qfx5120-48y-8c Ethernet Switch, kernel JUNOS 25.2R2-S2.2, Build date: 2026-09-18 07:03:26 UTC Copyright (c) 1996-2026 Juniper Networks, Inc.",
+        "25.2R2-S2.2",
+        id="qfx5120",
+    ),
+    pytest.param(
+        "Juniper Networks, Inc. JNP204 [MX204] internet router, kernel JUNOS 23.4R2-S8.13, Build date: 2026-09-11 03:26:13 UTC Copyright (c) 1996-2026 Juniper Networks, Inc.",
+        "23.4R2-S8.13",
+        id="mx204",
+    ),
+    pytest.param(
+        "Juniper Networks, Inc. ptx10001-36mr , kernel JUNOS 24.4R2-S3.7-EVO, Copyright (c) 1996-2026 Juniper Networks, Inc.",
+        "24.4R2-S3.7-EVO",
+        id="ptx10001-evo",
+    ),
+    pytest.param(
+        "Juniper Networks, Inc. ex4550-32f internet router, kernel JUNOS 12.2R5.3, Build date: 2013-06-28 06:55:45 UTC Copyright (c) 1996-2013 Juniper Networks, Inc.",
+        "12.2R5.3",
+        id="ex4550-no-suffix",
+    ),
+]
+
+
+class TestParseVersionOnJunos:
+    @pytest.mark.parametrize("sysdescr, expected", JUNOS_SYSDESCRS)
+    def test_when_sysdescr_is_from_junos_then_it_should_return_the_full_release(
+        self, sysdescr, expected
+    ):
+        assert parse_version(sysdescr) == expected
+
+    def test_when_junos_is_not_uppercase_then_it_should_still_return_the_full_release(
+        self,
+    ):
+        # No known device sends mixed case; this pins the case-insensitive match
+        sysdescr = "Juniper Networks, Inc. srx380-poe-ac internet router, kernel Junos 23.4R2-S8.13, Build date: 2026-09-11 03:36:45 UTC"
+        assert parse_version(sysdescr) == "23.4R2-S8.13"
 
 
 class SysDescrParseTests(TestCase):

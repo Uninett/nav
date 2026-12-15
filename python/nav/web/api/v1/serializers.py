@@ -65,6 +65,8 @@ class AccountSerializer(serializers.ModelSerializer):
             'organizations',
             'accountgroups',
         )
+        # Preferences are UI state that parts of NAV read back and trust
+        read_only_fields = ('preferences',)
 
 
 class AccountGroupSerializer(serializers.ModelSerializer):
