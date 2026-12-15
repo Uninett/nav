@@ -11,4 +11,4 @@ operators, and those developing integrations using the API.
 .. toctree::
    :maxdepth: 2
 
-   using/reference
+   reference/index

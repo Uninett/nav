@@ -14,4 +14,4 @@ from the documentation link in the tool's header in NAV.
    :maxdepth: 1
    :glob:
 
-   tools/*
+   *
