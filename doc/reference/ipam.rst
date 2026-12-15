@@ -27,6 +27,7 @@ Exploring your network
 ======================
 
 .. image:: ipam-main-ui.png
+   :class: screenshot
 
 1. The search form. Here you can construct a query to only show the prefixes you
    want to see.
@@ -37,6 +38,7 @@ The prefix user interface
 -------------------------
 
 .. image:: ipam-ui.png
+   :class: screenshot
 
 1. General information about the prefix, like the net ident and its associated
    VLAN number.
@@ -54,7 +56,8 @@ Zooming
 -------
 
 .. image:: ipam-zoomed.png
-           
+   :class: screenshot
+
 You can zoom into the subnet map by clicking on the slider and selecting the
 area you want to focus on (the dark grey area in the slider above). You can also
 zoom by double-clicking or by using your scroll wheel.
@@ -65,6 +68,7 @@ How to reserve prefixes
 =======================
 
 .. image:: ipam-reserving.png
+   :class: screenshot
 
 * Find a suitable, available (white) range that you would like to reserve
   within. Select the range by clicking on it.

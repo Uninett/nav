@@ -58,14 +58,14 @@ SQL
 ---
 
 ::
-   
+
    SELECT vendorid, typename, count(*)
    FROM netbox JOIN type USING(typeid)
    GROUP BY typename, vendorid;
 
 The query will produce lines like this::
-  
-  vendorid |        typename         | count 
+
+  vendorid |        typename         | count
   ----------+-------------------------+-------
   brocade  | 4/24_san_switch         |     1
   hp       | hp2610_24               |     2
@@ -108,3 +108,4 @@ Graphite's powerful `web-api
 the format you wish.
 
 .. image:: ./navstats-graphite-tree.png
+   :class: screenshot

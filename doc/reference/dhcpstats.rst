@@ -117,6 +117,7 @@ with each other if all stats come from the same server *and* has the same group
 name.)
 
 .. image:: ./dhcpstats-example.png
+   :class: screenshot
 
 
 Configuration

@@ -135,6 +135,7 @@ devices can be managed using SNMP v2c and a default community string of
    profile.
 
 .. image:: seeddb-add-profile.png
+   :class: screenshot
 
 
 NAPALM profiles
@@ -170,6 +171,7 @@ switches:
    can communicate with this device using the selected profile.
 
 .. image:: seeddb-add-ipdevice.png
+   :class: screenshot
 
 During the connectivity check, NAV will also try to detect the device's type (from its
 ``sysObjectID`` value).  NAV does not require that the connectivity test is
@@ -202,6 +204,7 @@ this:
 
 .. image:: ipdevinfo-switch-display.png
    :scale: 50%
+   :class: screenshot
 
 The :guilabel:`IP Device Info` page will try to display every bit of pertinent
 information about a monitored device.  For now, the key information here is
@@ -263,6 +266,7 @@ get tedious if you have more than a handful of devices to monitor. This is
 where the :guilabel:`Bulk import` function comes into the picture:
 
 .. image:: seeddb-bulkimport-ipdevice.png
+   :class: screenshot
 
 Assuming you have a readily available list of IP addresses to monitor, e.g. from your inventory system, you can
 create a comma (or colon) separated text file with the required details and

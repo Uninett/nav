@@ -134,3 +134,21 @@ After running with ``--enact``:
 1. Review and publish the draft GitHub release
 2. Review, commit and push the blog post in the landing page repo
 3. Review and send the email announcement to ``nav-users``
+
+
+After a minor release: review the screenshots in the docs
+---------------------------------------------------------
+
+After a minor release (e.g. 5.20.0), list the screenshots in the
+documentation, oldest first::
+
+    tools/list-doc-screenshots.py
+
+Compare them with the released version, and file issues for the screenshots
+whose user interface has changed since they were taken, so that retaking them
+can be planned into the next sprint.
+
+Then list the images that are not marked, to catch new screenshots that lack
+the ``screenshot`` class::
+
+    tools/list-doc-screenshots.py --unmarked

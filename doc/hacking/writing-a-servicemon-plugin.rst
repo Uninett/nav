@@ -67,6 +67,7 @@ You can now open *SeedDB* in your browser, go to :menuselection:`Service -->
 Add new service` and add this new service checker to some server.
 
 .. image:: add-panic-service.png
+   :class: screenshot
 
 Shortly thereafter, you should see this in the logs (:file:`servicemon.log`)::
 
@@ -75,6 +76,7 @@ Shortly thereafter, you should see this in the logs (:file:`servicemon.log`)::
 And the service matrix status should be green:
 
 .. image:: panic-service-matrix.png
+   :class: screenshot
 
 .. note:: Another one of the limitations of the service monitor system, is
           that the status of a service will be shown as green even if the
@@ -228,6 +230,7 @@ Now, restart servicemon and add a path argument of ``/foo.html`` to the
 service instance, using SeedDB:
 
 .. image:: edit-panic-service-path.png
+   :class: screenshot
 
 Assuming there is no ``/foo.html`` document on your web server, this should be
 seen in the logs::
