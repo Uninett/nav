@@ -72,15 +72,15 @@ variable, so that any program inside this environment is available and
 automatically executed within said environment.
 
 The environment is built at container startup by `uv`_, using the :samp:`uv
-sync --all-extras` command.  This ensures that all runtime requirements and
-development dependency groups mentioned in NAV's :file:`pyproject.toml` should
-be installed into the environment.
+sync --all-extras --all-groups` command.  This ensures that all runtime
+requirements and development dependency groups mentioned in NAV's
+:file:`pyproject.toml` should be installed into the environment.
 
 Using :samp:`uv sync` also ensures that all NAV command line programs are
 available on the :envvar:`PATH` search path, and that changes you make to their
 source code is immediately reflected when running them. If you add new NAV
-command programs, however, you may need to run :samp:`uv sync --all-extras`
-over again, to ensure their stubs are installed in the environment's
+command programs, however, you may need to run :samp:`uv sync --all-extras
+--all-groups` over again, to ensure their stubs are installed in the environment's
 :file:`bin/` directory.
 
 
