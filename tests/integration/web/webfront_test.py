@@ -1,3 +1,4 @@
+import pytest
 from django.test import Client, RequestFactory
 from django.urls import reverse
 from django.utils.encoding import smart_str
@@ -130,3 +131,80 @@ def test_should_render_about_logging_modal(client):
 
     assert response.status_code == 200
     assert 'id="about-audit-logging"' in smart_str(response.content)
+
+
+class TestSetWidgetDisplayDensity:
+    def test_when_request_is_get_then_it_should_reject_it_and_leave_preferences_unchanged(  # noqa: E501
+        self, db, client, admin_account
+    ):
+        preferences_before = dict(admin_account.preferences)
+
+        response = client.get(
+            reverse("set-widget-display-density"), {"density": "compact"}
+        )
+
+        assert response.status_code == 405
+        admin_account.refresh_from_db()
+        assert admin_account.preferences == preferences_before
+
+    @pytest.mark.parametrize("density", ["compact", "normal"])
+    def test_when_posting_a_valid_density_then_it_should_save_it(
+        self, db, client, admin_account, density
+    ):
+        response = client.post(
+            reverse("set-widget-display-density"), {"density": density}
+        )
+
+        assert response.status_code == 200
+        admin_account.refresh_from_db()
+        key = Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY
+        assert admin_account.preferences[key] == density
+
+    @pytest.mark.parametrize(
+        "data", [{"density": "<script>"}, {"density": ""}, {}], ids=repr
+    )
+    def test_when_posting_an_invalid_density_then_it_should_reject_it_and_leave_preferences_unchanged(  # noqa: E501
+        self, db, client, admin_account, data
+    ):
+        preferences_before = dict(admin_account.preferences)
+
+        response = client.post(reverse("set-widget-display-density"), data)
+
+        assert response.status_code == 400
+        assert b"<script>" not in response.content
+        admin_account.refresh_from_db()
+        assert admin_account.preferences == preferences_before
+
+    def test_when_posting_other_preference_keys_then_it_should_only_change_the_density(  # noqa: E501
+        self, db, client, admin_account
+    ):
+        admin_account.preferences[Account.PREFERENCE_KEY_STATUS] = "original"
+        admin_account.save()
+        expected = dict(admin_account.preferences)
+        expected[Account.PREFERENCE_KEY_WIDGET_DISPLAY_DENSITY] = "compact"
+
+        response = client.post(
+            reverse("set-widget-display-density"),
+            {
+                "density": "compact",
+                Account.PREFERENCE_KEY_STATUS: "attacker-controlled",
+            },
+        )
+
+        assert response.status_code == 200
+        admin_account.refresh_from_db()
+        assert admin_account.preferences == expected
+
+    def test_when_posting_without_csrf_token_then_it_should_reject_it(
+        self, db, client, admin_account
+    ):
+        preferences_before = dict(admin_account.preferences)
+        client.handler.enforce_csrf_checks = True
+
+        response = client.post(
+            reverse("set-widget-display-density"), {"density": "compact"}
+        )
+
+        assert response.status_code == 403
+        admin_account.refresh_from_db()
+        assert admin_account.preferences == preferences_before

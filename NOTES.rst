@@ -73,6 +73,32 @@ See security advisory `GHSA-8gqp-wvmf-4hjj
 <https://github.com/Uninett/nav/security/advisories/GHSA-8gqp-wvmf-4hjj>`_ for
 details.
 
+Saved status page filters must be saved again
+---------------------------------------------
+
+As part of a security fix, NAV no longer reads status page filters saved by
+earlier versions. These filters were stored as Python *pickles*, a format that
+can carry executable code, and a separate flaw let any logged-in user, or a
+link followed by a logged-in user, store a malicious filter that ran code on
+the NAV server when the status page was opened.
+
+Saved filters are now stored as plain data that cannot contain code. Rather
+than keep any code around that reads the old format, NAV ignores all filters
+saved by earlier versions. After upgrading, users who had saved a default
+status filter will see the status page with its default settings until they
+set up their filter again and click *Save as my default status filter*. While
+an old filter is being ignored, the status page shows a warning about it every
+time it is opened, until the filter is saved again.
+Status widgets on dashboards keep their own filters, and are not affected.
+
+Also as part of this fix, the ``account`` endpoint of the REST API no longer
+accepts changes to an account's preferences. Preferences are still included in
+its responses.
+
+See security advisory `GHSA-g2c8-9m3p-28mr
+<https://github.com/Uninett/nav/security/advisories/GHSA-g2c8-9m3p-28mr>`_ for
+details.
+
 Juniper optical (DOM) threshold values
 --------------------------------------
 
