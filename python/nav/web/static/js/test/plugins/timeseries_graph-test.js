@@ -50,6 +50,19 @@ define(['plugins/timeseries_graph'], function (TimeSeriesGraph) {
             assert.isNull(container.querySelector('.nav-graph-legend'));
         });
 
+        it("should show a zoom hint below a compact graph", function () {
+            graph = new TimeSeriesGraph(container, DATA, URL, 'auto', {compact: true});
+            const hint = container.lastElementChild;
+            assert.equal(hint.className, 'nav-graph-hint');
+            assert.equal(hint.textContent, 'Drag the graph to zoom');
+        });
+
+        it("should show the zoom hint above the legend", function () {
+            graph = new TimeSeriesGraph(container, DATA, URL);
+            const hint = container.querySelector('.nav-graph-hint');
+            assert.equal(hint.nextElementSibling.className, 'nav-graph-legend');
+        });
+
         it("should use whole-number ticks for integer values", function () {
             graph = new TimeSeriesGraph(container, DATA, URL + '&valueformat=integer');
             assert.strictEqual(graph.chart.options.scales.y.ticks.precision, 0);

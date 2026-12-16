@@ -145,6 +145,14 @@ define(function (require) {
         return button;
     }
 
+    /** Creates a short line of text below the graph, so that people find the zoom */
+    function createZoomHint() {
+        const hint = document.createElement('p');
+        hint.className = 'nav-graph-hint';
+        hint.textContent = 'Drag the graph to zoom';
+        return hint;
+    }
+
 
     /**
      * Shows a crosshair cursor over the plot, as a hint that you can drag
@@ -289,6 +297,7 @@ define(function (require) {
             canvas.focus();
         });
         labelCanvas(canvas, title, unit, datasets);
+        container.appendChild(createZoomHint());
         if (!compact) {
             container.appendChild(createLegend(chart));
         }
@@ -309,7 +318,7 @@ define(function (require) {
             destroy() {
                 canvas.removeEventListener('dblclick', resetZoom);
                 chart.destroy();
-                // Removes the canvas and the legend, with its listeners
+                // Removes the canvas, the hint, and the legend with its listeners
                 container.replaceChildren();
                 delete container._navGraph;
             },

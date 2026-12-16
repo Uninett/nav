@@ -7,10 +7,11 @@
     border: 1px solid gainsboro;
     padding: .5em;
 
-    // Keeps the height of a graph with one row of legend until the graph
-    // is drawn, so that the page does not jump when it appears
+    // Keeps the height of a graph with one row of legend and the zoom hint
+    // until the graph is drawn, so that the page does not jump when it
+    // appears
     &:empty {
-        min-height: 262px;
+        min-height: 278px;
     }
 
     > * {
@@ -71,6 +72,15 @@
     margin: 0 0 0 .4em;
     // The status lets clicks through, but this button needs them
     pointer-events: auto;
+}
+
+/* The zoom hint below a time series graph */
+.nav-graph-hint {
+    margin: 0;
+    color: #595959;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
 }
 
 /*
