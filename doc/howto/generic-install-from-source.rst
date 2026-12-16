@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 =================================
  Installing NAV from source code
 =================================

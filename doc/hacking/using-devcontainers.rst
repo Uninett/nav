@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: developer
+
 .. _devcontainers:
 
 =======================================

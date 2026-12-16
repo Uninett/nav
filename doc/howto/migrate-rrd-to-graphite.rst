@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ######################################################
  Migrating RRD data to Graphite (from NAV 3 to NAV 4)
 ######################################################

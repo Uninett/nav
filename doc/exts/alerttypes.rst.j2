@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: operator
+
 Event- and alert type hierarchy
 ===============================
 

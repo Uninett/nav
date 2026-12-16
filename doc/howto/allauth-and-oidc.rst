@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ==============================================================
 Authenticating with OIDC/OAuth2 by using a local settings file
 ==============================================================

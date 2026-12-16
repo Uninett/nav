@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ===============================================
  How to customize parts of NAV's web interface
 ===============================================

@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator, developer
+
 #####################################################
  Migrating data from one NAV installation to another
 #####################################################

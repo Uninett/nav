@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: operator
+
 ======================================
 Command line utilities provided in NAV
 ======================================

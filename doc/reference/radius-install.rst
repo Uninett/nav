@@ -1,3 +1,6 @@
+:diataxis: how-to
+:audience: operator
+
 ===================================
 Setting up FreeRADIUS to log to NAV
 ===================================
@@ -251,4 +254,3 @@ Make two new entries in ``db.conf``::
 FreeRADIUS`_. Change ``login`` here to whatever you called your user with
 write-privileges. See ``radius.py`` and ``radius_config.py`` for what to
 change there.
-

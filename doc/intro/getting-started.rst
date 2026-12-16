@@ -1,3 +1,6 @@
+:diataxis: mixed
+:audience: operator
+
 ==========================
  Getting started with NAV
 ==========================

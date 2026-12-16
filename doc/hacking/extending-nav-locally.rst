@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: operator
+
 =======================
  Extending NAV locally
 =======================
@@ -53,4 +56,3 @@ existing NAV site on upgrades.
 
 See :doc:`web-interface-customization` for information on more integrated ways
 to hook into NAV.
-

@@ -1,3 +1,6 @@
+:diataxis: reference
+:audience: developer
+
 MIB retrievers
 --------------
 

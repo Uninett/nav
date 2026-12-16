@@ -1,3 +1,6 @@
+:diataxis: landing
+:audience: operator
+
 ======
 Howtos
 ======
