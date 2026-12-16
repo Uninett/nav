@@ -488,9 +488,15 @@ Schema change scripts as numbered, using the following pattern::
 
     sc.<major>.<minor>.<point>.sql
 
-The ``<major>`` and ``<minor>`` numbers usually correspond to the major and
-minor number of the next NAV release. The ``<point>`` number is a sequence
-id - pick the next free number when creating a schema change script.
+The ``<major>`` and ``<minor>`` numbers are those of the release series your
+branch belongs to. On ``master``, that is the upcoming feature release, never a
+series that has already been released. On a stable branch, such as ``5.19.x``, it
+is the branch's own series.
+
+The ``<point>`` number is a sequence id. Pick a number higher than that of every
+existing script in the same series, even if there are gaps in the sequence.
+:program:`navsyncdb` refuses to apply a script that is older than the newest one
+already applied to the database, unless it is forced to by the ``-o`` option.
 
 Remember these points when creating a schema change script:
 
