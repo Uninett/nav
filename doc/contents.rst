@@ -18,7 +18,7 @@ NAV documentation contents
     intro/getting-organized
     howto/index
     faq/faq
-    using
+    using/index
     reference/index
     ../release-notes
     glossary

@@ -13,4 +13,4 @@ for and what it does.
 .. toctree::
    :maxdepth: 2
 
-   reference/tools
+   tools/index
