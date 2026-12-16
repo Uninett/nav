@@ -287,6 +287,13 @@ title, Sphinx shows them on the page instead.
   ``landing`` or ``mixed``. Use ``landing`` for landing pages, and
   ``mixed`` for an existing page that still needs to be split.
 
+  Label a page by what its reader came to do. A little supporting reference
+  inside a how-to, or a short example inside a reference page, does not
+  change the label. Since ``mixed`` marks a page for splitting, use it only
+  when part of the page serves a different need. That part should be one
+  that a reader would want to land on directly, and that would hold up as a
+  page of its own.
+
   Landing pages always have the ``:diataxis:`` field, so that they count as
   assessed. The ``:audience:`` field is optional for them. Only add it when
   the whole section has a single audience, e.g. ``developer`` for
