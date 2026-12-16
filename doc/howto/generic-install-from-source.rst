@@ -21,7 +21,8 @@ Build requirements
 To build NAV, you need at least the following:
 
  * Python >= 3.11.0
- * Sphinx >= 9.0 (for building this documentation)
+ * Optionally, the ``docs`` dependency group, for building this documentation
+   (see `Building the documentation`_)
 
 Additionally to build frontend assets (like CSS and JS), you will need:
 
@@ -232,14 +233,22 @@ to write to the directories configured in ``PID_DIR``, ``LOG_DIR`` and
 Building the documentation
 --------------------------
 
-If you wish, this HTML documentation can be built separately using this step::
+If you wish, this HTML documentation can be built separately. The
+documentation tools are not installed with NAV. Install them from the ``docs``
+dependency group. This requires pip 25.1 or newer, so you may need to upgrade
+pip first::
 
-  sphinx-build
+  pip install --upgrade pip
+  pip install --group docs -c constraints.txt
 
-The resulting files will typically be placed in :file:`build/sphinx/html/`.
+Then build the documentation into :file:`build/sphinx/html/`::
 
-If you want to serve this documentation on your NAV web server, you should copy
-the :file:`html` directory to a suitable location and make sure that location is served
-as ``/doc`` on the web server.  If using the example Apache configuration
-(:file:`apache.conf.example`), there is a define named ``documentation_path``,
-which can be set to point to this file system location.
+  sphinx-build doc/ build/sphinx/html/
+
+If you want to serve this documentation on your NAV web server, copy the
+:file:`html` directory to a suitable location, for example
+:file:`/usr/share/nav/doc/html`, and make sure it is served as ``/doc`` on the
+web server. If you use the example Apache configuration
+(:file:`apache.conf.example`), set its ``documentation_path`` define to the
+directory that *contains* :file:`html`, e.g. :file:`/usr/share/nav/doc`.
+Apache appends ``/html`` itself.

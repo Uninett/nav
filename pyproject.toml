@@ -25,10 +25,6 @@ dependencies = [
     "Pillow>3.3.2",
     "qrcode>7.4",
     "pyrad==2.1",
-    "sphinx==9.0.4",
-    "sphinxcontrib-programoutput",
-    "sphinxcontrib-django",
-    "sphinx-reredirects",
     "Markdown==3.8.1",
 
     "feedparser==6.0.11",
@@ -98,8 +94,11 @@ test = [
     "whisper>=0.9.9",
 ]
 docs = [
-    "sphinx_rtd_theme>=2.0.0",
+    "sphinx==9.0.4",
+    "sphinxcontrib-programoutput",
+    "sphinxcontrib-django",
     "sphinx-reredirects>=1.1.0",
+    "sphinx_rtd_theme>=2.0.0",
 ]
 
 [project.urls]

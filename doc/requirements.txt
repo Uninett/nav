@@ -1,4 +1,8 @@
 -r ../requirements/django52.txt
 -r ../requirements/base.txt
 -c ../constraints.txt
+sphinx==9.0.4
+sphinxcontrib-programoutput
+sphinxcontrib-django
+sphinx-reredirects>=1.1.0
 sphinx_rtd_theme>=2.0.0
