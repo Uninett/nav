@@ -1989,6 +1989,14 @@ class InterfaceAccessSession(models.Model):
             )
         ]
 
+    @property
+    def has_failed(self) -> bool:
+        """True if the client was refused, as opposed to still being processed"""
+        return self.status in (
+            self.STATUS_AUTHENTICATION_FAILED,
+            self.STATUS_AUTHORIZATION_FAILED,
+        )
+
     def __str__(self):
         return '%s session on %s, vlan %s' % (
             self.get_method_display(),
