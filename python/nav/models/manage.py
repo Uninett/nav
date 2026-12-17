@@ -22,6 +22,8 @@
 import base64
 import datetime as dt
 import pickle
+from collections import defaultdict
+from collections.abc import Iterable
 from functools import partial
 from itertools import count, groupby
 import logging
@@ -598,6 +600,40 @@ class Netbox(models.Model):
             Q(unit_of_measurement__icontains='celsius')
             | Q(unit_of_measurement__icontains='percent')
         )
+
+    def resolve_vlan_tags(self, tags: Iterable[int]) -> dict[int, Optional["Vlan"]]:
+        """Maps VLAN tags seen on this device to the VLANs they most likely are.
+
+        The same tag may be used by unrelated VLANs elsewhere in the network, so
+        only VLANs known to exist on this device are considered: first those the
+        topology detector has found on its switch ports, then those it has a router
+        port in. The first of these to know a tag decides what it maps to.
+
+        :returns: A dict of all the tags. A tag is mapped to None if no VLAN was
+                  found, or if it is ambiguous because several were.
+        """
+        resolved = dict.fromkeys(tags)
+        sources = (
+            Vlan.objects.filter(swport_vlans__interface__netbox=self),
+            Vlan.objects.filter(prefixes__gwport_prefixes__interface__netbox=self),
+        )
+        remaining = set(resolved)
+        for vlans in sources:
+            found = self._map_tags_to_vlans(vlans.filter(vlan__in=remaining).distinct())
+            resolved.update(found)
+            remaining -= found.keys()
+        return resolved
+
+    @staticmethod
+    def _map_tags_to_vlans(vlans: Iterable["Vlan"]) -> dict[int, Optional["Vlan"]]:
+        """Maps the tag of each VLAN to the VLAN, or to None if several share it"""
+        by_tag = defaultdict(list)
+        for vlan in vlans:
+            by_tag[vlan.vlan].append(vlan)
+        return {
+            tag: matches[0] if len(matches) == 1 else None
+            for tag, matches in by_tag.items()
+        }
 
     @property
     def mac_addresses(self) -> set[str]:
