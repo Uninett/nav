@@ -1,0 +1,66 @@
+{% load info %}
+{% with info=access_session_info %}
+  <div id="access-sessions"{% if info.needs_scrolling %} class="scrollable-table" tabindex="0" role="region" aria-label="Client authentication sessions"{% endif %}>
+    <table class="listtable full-width">
+      <caption>
+        Client authentication sessions ({{ info.sessions|length }})
+        <span class="subtitle">
+          {% if info.collection.last_collected %}
+            Collected {{ info.collection.last_collected|date:"DATETIME_FORMAT" }}
+            {% if info.collection.is_overdue %}
+              <span class="label warning" title="These sessions may be outdated, since newer data should have been collected by now">Overdue</span>
+            {% endif %}
+          {% else %}
+            <span class="label warning" title="NAV has no record of when these sessions were collected, so they may be outdated">Collection time unknown</span>
+          {% endif %}
+        </span>
+      </caption>
+      <thead>
+        <tr>
+          <th>VLAN</th>
+          <th>Method</th>
+          <th>Domain</th>
+          <th>Status</th>
+          <th>First seen by NAV</th>
+          {% if info.show_identity %}
+            <th>MAC address</th>
+            <th>User name</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for session in info.sessions %}
+          <tr>
+            <td>
+              {% if session.vlan_tag %}
+                {% with info.vlan_links|lookup:session.vlan_tag as link %}
+                  <a href="{{ link.url }}" title="{{ link.title }}">{{ session.vlan_tag }}</a>
+                {% endwith %}
+              {% else %}
+                None assigned
+              {% endif %}
+            </td>
+            <td>{{ session.get_method_display }}</td>
+            <td>{{ session.get_domain_display }}</td>
+            <td>
+              {% if session.has_failed %}
+                <span class="label warning">{{ session.get_status_display }}</span>
+              {% else %}
+                {{ session.get_status_display }}
+              {% endif %}
+            </td>
+            <td>{{ session.first_seen|date:"DATETIME_FORMAT" }}</td>
+            {% if info.show_identity %}
+              <td>
+                {% if session.client_mac %}
+                  <a href="{% query 'machinetracker-mac' mac=session.client_mac days=7 %}">{{ session.client_mac }}</a>
+                {% endif %}
+              </td>
+              <td>{{ session.username|default:"" }}</td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endwith %}
