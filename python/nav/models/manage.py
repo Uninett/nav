@@ -1625,6 +1625,9 @@ class Vlan(models.Model):
             result += ' (%s)' % self.net_ident
         return result
 
+    def get_absolute_url(self):
+        return reverse('vlan-details', kwargs={'vlanid': self.id})
+
     def has_meaningful_net_ident(self):
         if not self.net_ident:
             return False
