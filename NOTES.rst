@@ -11,20 +11,35 @@ please go to https://github.com/uninett/nav/milestones .
 Unreleased
 ==========
 
-Collection of client authentication sessions from Cisco switches
------------------------------------------------------------------
+Client VLANs and authentication sessions on switch ports
+--------------------------------------------------------
 
-:program:`ipdevpoll` can now collect the client authentication sessions
-(802.1X, MAB and web authentication) active on Cisco switch ports, including
-any VLANs the clients were dynamically assigned.  The sessions are stored in
-the database, but are not yet shown in the web interface or API.
+When clients authenticate through 802.1X, MAB or web authentication, the
+switch may place them in other VLANs than the one configured on the port. Some
+vendors even support multi-client/multi-VLAN authentication on single ports at
+once. NAV can now collect and show this information, but so far only from
+Cisco switches.
+
+The port details page in IP Device Info has two additions:
+
+* *Client VLANs* lists the VLANs the port's clients have been placed in, and
+  the number of sessions in each. It is only shown for devices that have such
+  sessions.
+* *Client authentication sessions* lists each session with its VLAN,
+  authentication method and status. The method is shown as unknown if the
+  switch doesn't report it.
+
+The information is not yet available in the API.
 
 Existing installations must update :file:`ipdevpoll.conf` to enable this: add
 ``cisco_access_sessions=`` to the ``[plugins]`` section, and add the new
-``[job_access_sessions]`` section.  See
-:ref:`ipdevpoll-access-sessions` for the job definition, and for the
-``collect_client_identity`` option, which also collects client MAC addresses
-and user names.
+``[job_access_sessions]`` section. Then restart both :program:`ipdevpoll` and
+the web server, since the web interface also reads the job definitions. See
+:ref:`ipdevpoll-access-sessions` for the job definition.
+
+The sessions are anonymous by default, for privacy reasons. Turn on the
+``collect_client_identity`` option to also collect client MAC addresses and
+user names. Only administrators can see these in the web interface.
 
 NAV 5.19
 ========
