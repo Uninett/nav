@@ -174,7 +174,7 @@ did not come from the :mod:`logging` library).
 
 .. tip:: As with :file:`logging.conf`, processes can be directed to read a
          bespoke :file:`logging.yml` file, but by setting the
-         :envvar:`NAV_LOGGING_YML` environment variable instead.
+         :envvar:`NAV_LOGGING_YAML` environment variable instead.
 
 Example: Directing logs to Falcon LogScale (Humio)
 --------------------------------------------------
