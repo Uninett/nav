@@ -54,6 +54,16 @@ reports it as ambiguous. Enter a longer name or an IP address instead.
 The result
 ==========
 
+This result traces between two hosts on different VLANs, where the second
+host's path has a gap:
+
+.. image:: layer-2-traceroute-result.png
+   :class: screenshot
+   :width: 646px
+   :alt: A trace listing the first host, its switch and its router, then an
+         L3 row and a Path not found row, then the second host's switch and
+         the second host.
+
 Most rows are hops, starting with the first host. The columns are:
 
 #
