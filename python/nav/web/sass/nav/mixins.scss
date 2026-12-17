@@ -12,3 +12,23 @@
         cursor: -moz-grabbing;
     }
 }
+
+// Scroll shadows: shadows at the top and bottom edges of a scrollable element,
+// shown only while there is more content in that direction.
+//
+// The shadows are fixed to the edges of the element. Each has a white cover,
+// which scrolls along with the content and hides the shadow when the end is
+// reached. It therefore only works on a white background.
+//
+// The shadows are drawn behind the content, so anything in the element that has
+// an opaque background of its own will hide them.
+@mixin scroll-shadows {
+    background:
+        linear-gradient(white 30%, rgba(255, 255, 255, 0)) top,
+        linear-gradient(rgba(255, 255, 255, 0), white 70%) bottom,
+        radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)) top,
+        radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)) bottom;
+    background-repeat: no-repeat;
+    background-size: 100% 2em, 100% 2em, 100% 0.6em, 100% 0.6em;
+    background-attachment: local, local, scroll, scroll;
+}

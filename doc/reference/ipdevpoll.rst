@@ -139,6 +139,10 @@ Section [access_sessions]
 ipdevpoll collects the client authentication sessions (802.1X, MAB and web
 authentication) active on switch ports, including any VLANs the clients were
 dynamically assigned.  Currently, this is only supported on Cisco switches.
+Some of them don't report which authentication method was used, in which case
+it is shown as unknown. The sessions are shown on the port details page in IP
+Device Info.
+
 The sessions are collected by the ``cisco_access_sessions`` plugin, which runs
 in its own job.  The example :file:`ipdevpoll.conf` defines it as:
 
@@ -162,7 +166,7 @@ value.  Changing the key makes every session look new on the next poll.
   When set to ``yes``, the client's MAC address and authenticated user name
   are also collected for each session.  This is personally identifiable
   information, so make sure your organization is allowed to track it before
-  enabling this option.
+  enabling this option. In the web interface, only administrators can see it.
 
   The default value is ``no``.  Changing it back to ``no`` clears any
   collected MAC addresses and user names as each switch is polled.

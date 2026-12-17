@@ -66,6 +66,7 @@ from nav.web.ipdevinfo.forms import (
     BooleanSensorForm,
 )
 from nav.web.ipdevinfo import utils
+from nav.web.ipdevinfo.access_sessions import get_access_session_info
 from .host_information import get_host_info
 
 NAVPATH = [('Home', '/'), ('IP Device Info', '/ipdevinfo')]
@@ -617,7 +618,7 @@ def port_details(request, netbox_sysname, port_type=None, port_id=None, port_nam
     if not (port_id or port_name):
         return Http404
 
-    ports = Interface.objects.select_related()
+    ports = Interface.objects.select_related().prefetch_related('access_sessions')
 
     if port_id is not None:
         port = get_object_or_404(ports, id=port_id)
@@ -681,6 +682,9 @@ def port_details(request, netbox_sysname, port_type=None, port_id=None, port_nam
             'detention': detention,
             'sensor_metrics': sensor_metrics,
             'alert_info': get_recent_alerts_interface(port),
+            'access_session_info': get_access_session_info(
+                port, may_see_identity=get_account(request).is_admin()
+            ),
         },
     )
 

@@ -90,6 +90,14 @@
         </div>
 
       </div>
+
+      {% if access_session_info.sessions %}
+        <div class="row">
+          <div class="column small-12">
+            {% include 'ipdevinfo/port-details-access-sessions-frag.html' %}
+          </div>
+        </div>
+      {% endif %}
     </div>
 
 
