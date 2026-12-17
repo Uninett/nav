@@ -17,6 +17,7 @@
  */
 
 @import "../navsettings";
+@import "mixins";
 
 /* --- Common --- */
 
@@ -132,5 +133,28 @@ table {
             background-image: none;
             cursor: default;
         }
+    }
+}
+
+/* Scrolls the rows of a long table, while keeping its header in view */
+.scrollable-table {
+    @include scroll-shadows;
+    max-height: 28rem;  // Fits the caption, the header and 10 single-line rows
+    overflow: auto;
+
+    table {
+        margin-bottom: 0;
+        background: transparent;
+    }
+
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 1;  // Labels are positioned, and would otherwise cover the header
+    }
+
+    // Translucent stripes, to let the scroll shadows show through
+    tbody tr:nth-of-type(even) {
+        background: rgba(black, 0.025);
     }
 }
