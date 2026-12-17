@@ -107,6 +107,18 @@ updates the results, and :guilabel:`New search` returns to the search.
 Results
 -------
 
+This example shows the history of one IP device for the last week, grouped
+by *Netbox*:
+
+.. image:: device-history-results.png
+   :class: screenshot
+   :width: 991px
+   :alt: The Device History results page, with the filters above a table for
+         sw1.example.org. The table lists a registered deviceError, an
+         unresolved moduleDown with the module's serial number, a
+         deviceSwUpgrade, and a resolved boxDown with both its down and up
+         messages.
+
 The results have one table per group, with these columns:
 
 Netbox
