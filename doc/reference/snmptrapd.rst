@@ -25,8 +25,8 @@ Usage
 
 snmptrapd can be started and stopped using the regular `nav start` and
 `nav stop` commands.  The :program:`snmptrapd` program can also be run in
-the foreground on the command line, logging all its activites to the
-standard output instead of the log file.
+the foreground on the command line, logging all its activities to
+standard error instead of the log file.
 
 snmptrapd must be started as root, as it will bind to the default SNMP trap
 port (UDP port 162). It will drop privileges to the ``navcron`` user as soon as
