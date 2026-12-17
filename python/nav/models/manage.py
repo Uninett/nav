@@ -22,7 +22,7 @@
 import base64
 import datetime as dt
 import pickle
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from functools import partial
 from itertools import count, groupby
@@ -1907,6 +1907,14 @@ class SwPortAllowedVlan(models.Model):
         return 'Allowed vlans for swport %s' % self.interface
 
 
+class ClientVlan(NamedTuple):
+    """A VLAN the switch has placed one or more of a port's clients in"""
+
+    tag: int
+    is_voice: bool
+    session_count: int
+
+
 class InterfaceAccessSession(models.Model):
     """A client authentication session (802.1X, MAB or web auth) currently
     active on an interface, as reported by the switch.
@@ -2310,6 +2318,25 @@ class Interface(models.Model):
             vlans.append(self.vlan)
         vlans.sort()
         return vlans
+
+    def get_client_vlans(self) -> list[ClientVlan]:
+        """Returns the VLANs the switch has placed this port's clients in, based
+        on its access sessions, ordered by tag.
+
+        These may differ from the configured VLAN in `self.vlan`. Sessions without
+        a VLAN are ignored. A tag used for both data and voice is listed twice.
+
+        Prefetch `access_sessions` when calling this for many interfaces.
+        """
+        counts = Counter(
+            (session.vlan_tag, session.domain == InterfaceAccessSession.DOMAIN_VOICE)
+            for session in self.access_sessions.all()
+            if session.vlan_tag is not None
+        )
+        return [
+            ClientVlan(tag, is_voice, session_count)
+            for (tag, is_voice), session_count in sorted(counts.items())
+        ]
 
     def get_allowed_vlan_ranges(self):
         """Returns the set of allowed vlans as a list of ranges
