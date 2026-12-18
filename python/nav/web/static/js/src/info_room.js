@@ -171,15 +171,15 @@ require(
 
                 switch ($target.attr('data-action')) {
                     case 'all':
-                        $page.find('.rs-graph').show();
+                        $page.find('.room-sensor-graph').show();
                         $page.find('.current').show();
                         break;
                     case 'charts':
-                        $page.find('.rs-graph').show();
+                        $page.find('.room-sensor-graph').show();
                         $page.find('.current').hide();
                         break;
                     case 'gauges':
-                        $page.find('.rs-graph').hide();
+                        $page.find('.room-sensor-graph').hide();
                         $page.find('.current').show();
                         break;
                 }

@@ -1,4 +1,5 @@
 from unittest.mock import Mock, patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from django import forms
@@ -33,6 +34,24 @@ class TestAddUserNavletView:
             _get_dashboard_url(other_account_dashboard), data=payload
         )
         assert response.status_code == 404
+
+
+class TestAddUserNavletGraphView:
+    def test_given_url_with_subtitle_then_it_should_store_subtitle_in_title(
+        self, client, admin_account
+    ):
+        url = '/graphite/render/?target=traffic&title=VLAN+10&subtitle=Total+IPv4'
+        response = client.post(
+            reverse('add-user-navlet-graph'), data={'url': url, 'target': '/'}
+        )
+        assert response.status_code == 200
+
+        navlet = AccountNavlet.objects.filter(
+            account=admin_account, navlet='nav.web.navlets.graph.GraphWidget'
+        ).latest('pk')
+        query = parse_qs(urlsplit(navlet.preferences['url']).query)
+        assert query['title'] == ['VLAN 10 - Total IPv4']
+        assert 'subtitle' not in query
 
 
 class TestAddNavletModalView:
