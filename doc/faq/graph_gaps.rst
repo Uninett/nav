@@ -217,4 +217,21 @@ This is when you should start experimenting with ipdevpoll's
 :ref:`multiprocess mode <ipdevpoll-multiprocess>`.
 
 
+SNMPv3 devices are blocking ipdevpoll
+-------------------------------------
+
+Before NAV can talk to an SNMPv3 device for the first time, it must discover
+the device's engine ID. This discovery blocks the whole :program:`ipdevpoll`
+process, or one of its workers in multiprocess mode, until the device answers
+or the request times out. Other jobs are delayed in the meantime. In
+multiprocess mode, a blocked worker may even be killed, losing the jobs it was
+running.
+
+Since NAV 5.19.3, :program:`ipdevpoll` remembers the engine IDs it has
+discovered, so this mainly affects SNMPv3 devices that never answer. Wrong
+credentials, an access list or a disabled agent are typical causes. Make sure
+every device with an SNMPv3 profile answers SNMPv3 requests from the NAV
+server, or remove its SNMPv3 profile.
+
+
 .. _`GET-BULK`: https://tools.ietf.org/html/rfc1448#section-4.2.3
