@@ -77,13 +77,5 @@ Template context
 ----------------
 
 The template has all the variables from the API as well as the alert-object
-available. See /api/1/alert and the class `AlertHistory` in the file
-`python/nav/models/event.py` for more details.
-
-
-nav.models.event.AlertHistory
------------------------------
-
-.. autoclass:: nav.models.event.AlertHistory
-   :members:
-   :undoc-members:
+available. See ``/api/1/alert`` and the
+:class:`~nav.models.event.AlertHistory` class for more details.
