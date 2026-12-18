@@ -124,10 +124,12 @@ continue operating, which isn't always feasible in a datacenter. At Sikt,
 we've had good results with 2G GSM terminals from Siemens/Cinterion/Gemalto,
 but currently we use 4G terminals from Teltonika (TRM240).
 
+.. _faq-arp-cam-retention:
+
 How long are ARP and CAM records kept in the database?
 ------------------------------------------------------
 
-NAV stores ARP an CAM records **indefinitely**, making them available for
+NAV stores ARP and CAM records **indefinitely**, making them available for
 search in the :program:`Machine Tracker` web UI.
 
 *However*, in some jurisdictions, this type of data is considered personally
