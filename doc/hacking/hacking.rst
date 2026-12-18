@@ -157,6 +157,100 @@ template, or one whose author cannot explain the change. This is not a
 judgment of you as a contributor. Once you have addressed the problems, feel
 free to open a new pull request. You can also ask us to reopen the old one.
 
+.. _pr-expectations:
+
+What we expect from a pull request
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Reviewing takes time, and our reviewers are few. To make the best use of
+their time, every pull request should:
+
+* **Follow the pull request template.** GitHub pre-fills the description of
+  a new pull request with our template. Fill in the description and the
+  contributor checklist. Only check the boxes for things you have actually
+  done. If an item does not apply, strike through the whole item, checkbox
+  included. For example: ``* ~~[ ] Item text~~``. GitHub then leaves it out
+  of the task count, so the count only includes items that apply. If you
+  leave an item unchecked for any other reason, explain why below it.
+* **Explain what the change does, and why.** Link to the issue it fixes, using
+  ``Fixes #<issue number>``. If the linked issue explains everything, you can
+  keep the description short.
+* **Be fully understood by its author.** You should be able to explain every
+  change in your pull request. You should also answer review comments
+  yourself.
+* **Be based on the correct branch**, as explained above.
+* **Add or amend tests** for new or changed code, and name them according to
+  our convention. See `Testing and Continuous Integration`_ and `Naming
+  tests`_.
+* **Include a changelog fragment** in most cases. See `Adding a changelog
+  entry`_.
+* **Follow our coding style**, and add the license boilerplate header to new
+  Python files. See `Coding style`_ and `Python boilerplate headers`_.
+* **Have well-written commit messages.** See `Commit messages`_.
+* **Update the documentation** if the change affects how NAV is installed,
+  configured or used.
+* **Tell reviewers how to observe the change**, unless a linked issue already
+  does. List the commands to run, the URLs to visit or the steps to take in
+  the web interface. Changes to the user interface should include
+  screenshots from before and after the change.
+
+.. _commit-messages:
+
+Commit messages
+~~~~~~~~~~~~~~~
+
+Years from now, the commit log may be the only explanation of why the code
+looks the way it does. Please follow the guidelines in `How to Write a Git
+Commit Message`_. In short:
+
+* The subject line completes the sentence "If applied, this commit will ...".
+* The subject line starts with a capital letter, does not end with
+  punctuation, and is 50 characters or less.
+* A blank line separates the subject from the body, and the body is wrapped
+  at 72 characters.
+* The body explains *why* the change was made, whenever the subject line and
+  the diff do not make that obvious.
+
+We prefer a series of small, focused commits over one large commit.
+``fixup!`` and ``amend!`` commits are fine while a pull request is under
+review, but they must be squashed before it is merged. The CI check *Ensure
+no fixup! or amend! commits are present* will fail until they are.
+
+.. _ai-contributions:
+
+AI-assisted contributions
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You are welcome to use AI tools when contributing to NAV. That includes coding
+agents and large language models. However:
+
+* **You are the author.** Every contributor must sign our `Contributor License
+  Agreement`_ before we can merge their work. An AI tool cannot sign it, and
+  it cannot be held responsible for a contribution. AI tools can therefore not
+  be credited as authors. Do not add a ``Co-authored-by`` trailer (or similar)
+  that names an AI tool.
+* **You must understand your contribution**, as explained above. Code written
+  by an AI tool is no exception.
+* **A human must be in the loop.** We may close pull requests that an agent
+  has opened on its own, with no human prepared to take part in the review.
+* **Disclosure is appreciated.** If AI tools did a significant part of the
+  work, please say so in the pull request description. It helps reviewers know
+  what to look for.
+
+All the other guidelines on this page apply equally to AI-assisted
+contributions.
+
+.. _closing-prs:
+
+Pull requests that do not follow these guidelines
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Maintainers may close a pull request without a detailed review if it does
+not follow the guidelines above. Examples are a pull request that ignores the
+template, or one whose author cannot explain the change. This is not a
+judgment of you as a contributor. Once you have addressed the problems, feel
+free to open a new pull request. You can also ask us to reopen the old one.
+
 
 Contributor License Agreement
 -----------------------------
@@ -581,6 +675,81 @@ To run only the functional browser tests:
 
    $ tox run -e integration-py311-django52 -- tests/functional
    ...
+
+.. _test-naming:
+
+Naming tests
+------------
+
+A test's name should say what behavior it checks, so that a failing test tells
+you what went wrong. Python test functions and methods are named after this
+pattern:
+
+.. code-block:: text
+
+   test_given_<state>_when_<event>_then_<subject>_should_<outcome>
+
+* ``given_<state>`` describes a state that is set up before the test acts.
+* ``when_<event>`` describes something that happens, or a state (see below).
+* ``<subject>`` is what is being tested. Use ``it`` if the test class already
+  names the function under test. Otherwise, use the function's name.
+* ``<outcome>`` is what the subject should do, or what should be true
+  afterwards.
+
+You can leave out either the ``given`` part or the ``when`` part, but not
+both. One of them is usually enough. There is no need to agonize over which
+one to use, since ``when`` reads naturally for states too:
+
+.. code-block:: python
+
+   class TestHasOverdueCallbacks:
+       def test_when_queue_is_empty_then_it_should_return_false(self, engine): ...
+
+
+   class TestLoadNewEventsYieldBehavior:
+       def test_when_callbacks_are_overdue_then_it_should_break_early(self, engine): ...
+
+Use both parts when a test sets up a state and then triggers an event. The
+event must be something other than a call to the subject:
+
+.. code-block:: python
+
+   def test_given_cached_entry_when_ttl_has_passed_then_get_should_return_none(): ...
+
+A ``when`` part that only describes a call to the subject repeats the subject.
+In a ``TestRefresh`` class, ``test_given_expired_token_then_it_should_raise_error``
+says everything that
+``test_given_expired_token_when_refreshing_then_it_should_raise_error`` does.
+
+Descriptive names get long, and that is fine. Ruff complains about lines that
+exceed the line length limit (rule E501). A long test name can make a ``def``
+line do that. Such a name is a good reason to break the rule, so don't shorten
+the name to please the linter. Instead, silence the rule for that line by
+adding ``# noqa: E501`` to it:
+
+.. code-block:: python
+
+   def test_given_unreachable_device_when_poll_times_out_then_get_should_retry_with_exponential_backoff(  # noqa: E501
+       device,
+   ): ...
+
+Much of NAV's test suite predates this convention, so many existing tests do
+not follow it. New tests should. Renaming existing tests is also worthwhile
+when you are changing those tests or the code they cover anyway.
+
+When a pull request adds tests whose names do not follow the convention, our
+CI posts a comment that lists them. The comment does not block the pull
+request. The check verifies the structure of a name, but it cannot tell
+whether the name describes the test well. It is only a guideline, and it will
+sometimes be wrong. Whether a test name is acceptable is at the reviewer's
+discretion.
+
+You can run the same check locally before pushing. Use the branch your pull
+request targets as the base, and make sure your copy of it is up to date:
+
+.. code-block:: console
+
+   $ python3 checks/check_test_names.py --base master
 
 
 Javascript testing
