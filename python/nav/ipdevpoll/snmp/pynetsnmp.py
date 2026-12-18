@@ -16,6 +16,7 @@
 #
 """pynetsnmp compatibility"""
 
+import errno
 import inspect
 import os
 
@@ -70,11 +71,23 @@ class AgentProxy(common.AgentProxyMixIn, twistedsnmp.AgentProxy):
     def open(self):
         try:
             super(AgentProxy, self).open()
-        except netsnmp.SnmpError:
-            raise common.SnmpError(
-                "could not open session for %s:%s, maybe too many open file "
-                "descriptors?" % (self.ip, self.port)
+        except netsnmp.SnmpError as error:
+            raise self._open_error(error) from error
+
+    def _open_error(self, error):
+        """Returns the error to raise for a session that could not be opened"""
+        agent = "%s:%s" % (self.ip, self.port)
+        if isinstance(error, netsnmp.ArgumentParseError):
+            # net-snmp logs the reason itself
+            return common.SnmpError(
+                "invalid SNMP parameters for %s, check its management profile" % agent
             )
+        message = "could not open session for %s: %s" % (agent, error)
+        # errno may be left over from an earlier failure. That only errs
+        # towards blaming file descriptors, as ipdevpoll always used to.
+        if error.errno in (errno.EMFILE, errno.ENFILE):
+            return common.OutOfFileDescriptorsError(message)
+        return common.SnmpError(message)
 
     @classmethod
     def count_open_sessions(cls):
