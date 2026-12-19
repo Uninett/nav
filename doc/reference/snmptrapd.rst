@@ -25,33 +25,14 @@ Usage
 
 snmptrapd can be started and stopped using the regular `nav start` and
 `nav stop` commands.  The :program:`snmptrapd` program can also be run in
-the foreground on the command line, logging all its activites to the
-standard output instead of the log file.
+the foreground on the command line, logging all its activities to
+standard error instead of the log file.
 
 snmptrapd must be started as root, as it will bind to the default SNMP trap
 port (UDP port 162). It will drop privileges to the ``navcron`` user as soon as
 the port is bound.
 
-::
-
-    usage: navtrapd [-h] [-d] [-c COMMUNITY] [address [address ...]]
-
-    NAV SNMP Trap daemon
-
-    positional arguments:
-      address
-
-    optional arguments:
-      -h, --help            show this help message and exit
-      -d, --daemon          Run as daemon
-      -c COMMUNITY, --community COMMUNITY
-			    Which SNMP community incoming traps must use. The
-			    default is 'public'
-
-    One or more address specifications can be given to tell the trap daemon which
-    interface/port combinations it should listen to. The default is 0.0.0.0:162,
-    and, if the system appears to support IPv6, also [::]:162, which means the
-    daemon will accept traps on any IPv4/IPv6 interface, UDP port 162.
+.. program-output:: navtrapd --help
 
 
 Logging
