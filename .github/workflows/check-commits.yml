@@ -1,35 +1,39 @@
-name: Ensure no fixup! or amend! commits are present
+name: Check commits
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    # Retargeting a pull request to another base branch fires "edited".
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
 
 jobs:
-  check-forbidden-commits:
+  no-autosquash-commits:
+    name: No fixup!, squash! or amend! commits
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0  # Get full history
+          fetch-depth: 0
           persist-credentials: false
-
-      - name: Check for fixup! or amend! commits
+      - name: Look for commits meant to be autosquashed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # git log runs on its own, so that a failure fails the step instead
+        # of reaching grep as an empty list of commits.
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-
-          # Make sure the SHAs are present
-          git fetch --no-tags --prune origin
-          git fetch origin "$BASE_SHA" "$HEAD_SHA"
-
-          COMMITS=$(git log "${BASE_SHA}..${HEAD_SHA}" --pretty=format:"%s")
-
-          if echo "$COMMITS" | grep -E '^(fixup!|amend!)'; then
-            echo "Error: PR contains fixup! or amend! commits. Please squash or rebase before merging."
-            exit 1
+          commits=$(git log --format='%h %s' "$BASE_SHA..$HEAD_SHA")
+          offenders=$(grep -E '^[0-9a-f]+ (fixup|squash|amend)! ' <<<"$commits" || true)
+          if [ -z "$offenders" ]; then
+            echo "No commits are waiting to be autosquashed."
+            exit 0
           fi
+          while read -r commit; do
+            echo "::error::Commit waiting to be autosquashed: $commit"
+          done <<<"$offenders"
+          echo "Squash them into their targets before merging:"
+          echo "  git rebase -i --autosquash origin/$GITHUB_BASE_REF"
+          exit 1
