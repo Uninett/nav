@@ -130,9 +130,11 @@ sleep=nav.ipdevpoll.plugins.debugging.Sleep
 noop=nav.ipdevpoll.plugins.debugging.Noop
 """
         )
+    original_config = config.ipdevpoll_conf
     config.ipdevpoll_conf = config.IpdevpollConfig()  # test load from scratch
     plugins.import_plugins()
     yield configfile
     print("restoring ipdevpoll config")
+    config.ipdevpoll_conf = original_config
     os.remove(configfile)
     os.rename(tmpfile, configfile)

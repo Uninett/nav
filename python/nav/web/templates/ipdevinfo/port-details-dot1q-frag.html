@@ -1,3 +1,4 @@
+{% load info %}
 {% load port_info %}
 {% load report %}
 <table class="vertitable full-width">
@@ -31,8 +32,33 @@
     </td>
   </tr>
 
+  {% if access_session_info.show_client_vlans %}
+    <tr class="align-top">
+      <th title="VLANs the switch has placed clients in, according to its 802.1X, MAB and web authentication sessions">Client VLANs</th>
+      <td>
+        {% if access_session_info.client_vlans %}
+          <ul class="no-bullet">
+            {% for vlan in access_session_info.client_vlans %}
+              <li>
+                {% with access_session_info.vlan_links|lookup:vlan.tag as link %}
+                  <a href="{{ link.url }}" title="{{ link.title }}">{{ link.label }}</a>
+                {% endwith %}
+                {% if vlan.is_voice %}(voice){% endif %}
+                - {{ vlan.session_count }} session{{ vlan.session_count|pluralize }}
+              </li>
+            {% endfor %}
+          </ul>
+        {% elif access_session_info.sessions %}
+          None assigned
+        {% else %}
+          N/A
+        {% endif %}
+      </td>
+    </tr>
+  {% endif %}
+
   <tr class="align-top">
-    <th>Detected VLANs</th>
+    <th title="VLANs NAV's topology detector has found on this port">Detected VLANs</th>
     <td>
       {% with port.get_sorted_vlans as swportvlans %}
         {% if swportvlans %}
