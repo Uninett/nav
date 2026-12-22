@@ -79,7 +79,7 @@ class Entity(Plugin):
         self._fix_hierarchy(containers)
 
     def _fix_hierarchy(self, containers):
-        by_index = {c.index: c for c in containers}
+        by_index = {str(c.index): c for c in containers}
         ghosts = set()
         for container in containers:
             if container.contained_in:
@@ -88,7 +88,7 @@ class Entity(Plugin):
                 if parent:
                     container.contained_in = parent
                 else:
-                    ghosts.add(str(container.contained_in))
+                    ghosts.add(parent_id)
                     container.contained_in = None
 
         if ghosts:
@@ -96,6 +96,47 @@ class Entity(Plugin):
                 "kick your device vendor in the shin. entPhysicalContainedIn "
                 "values refer to non-existant entities: %s",
                 ", ".join(ghosts),
+            )
+
+        def index_key(container):
+            try:
+                return (0, int(container.index))
+            except (TypeError, ValueError):
+                return (1, str(container.index))
+
+        container_ids = {id(c) for c in containers}
+        done = set()
+        loops = []
+        for container in sorted(containers, key=index_key):
+            if id(container) in done:
+                continue
+            path = []
+            positions = {}
+            current = container
+            while (
+                current is not None
+                and id(current) in container_ids
+                and id(current) not in done
+            ):
+                current_id = id(current)
+                if current_id in positions:
+                    cycle = path[positions[current_id] :]
+                    top = min(cycle, key=index_key)
+                    top.contained_in = None
+                    loops.append(top)
+                    break
+                positions[current_id] = len(path)
+                path.append(current)
+                current = current.contained_in
+            for node in path:
+                done.add(id(node))
+
+        if loops:
+            loops.sort(key=index_key)
+            self._logger.info(
+                "break containment loop in entPhysicalContainedIn, treating "
+                "entities as top-level: %s",
+                ", ".join(str(c.index) for c in loops),
             )
 
     field_map = {
