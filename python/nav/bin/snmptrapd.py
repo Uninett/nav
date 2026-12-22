@@ -37,8 +37,6 @@ import nav.logs
 
 from nav.snmptrapd import agent
 
-# Paths
-logfile_path = os.path.join(NAV_CONFIG['LOG_DIR'], 'snmptrapd.log')
 pidfile = 'snmptrapd.pid'
 logging.raiseExceptions = False  # don't raise exceptions for logging issues
 _logger = logging.getLogger('nav.snmptrapd')
@@ -58,15 +56,15 @@ if socket.has_ipv6 and agent.BACKEND == 'pynetsnmp':
 
 
 def main():
+    # Parse arguments first, so --help works without a config or a database
+    opts = parse_args()
+
     # Verify that subsystem exists, if not insert it into database
     verify_subsystem()
 
     # Initialize and read startupconfig
     global config
     config = SnmptrapdConfig()
-
-    # Create parser and define options
-    opts = parse_args()
 
     # When binding to a port < 1024 we need to be root
     minport = min(port for addr, port in opts.address)
@@ -114,7 +112,7 @@ def main():
         # Daemonize and listen for traps
         try:
             _logger.debug("Going into daemon mode...")
-            logfile = open(logfile_path, 'a')
+            logfile = open(get_logfile_path(), 'a')
             daemon.daemonize(pidfile, stderr=logfile, stdout=logfile)
         except daemon.DaemonError as why:
             _logger.error("Could not daemonize: %s", why)
@@ -264,7 +262,7 @@ def signal_handler(signum, _):
     if signum == signal.SIGHUP:
         _logger.info("SIGHUP received; reopening log files.")
         nav.logs.reopen_log_files()
-        logfile = open(logfile_path, 'a')
+        logfile = open(get_logfile_path(), 'a')
         daemon.redirect_std_fds(stdout=logfile, stderr=logfile)
         nav.logs.reset_log_levels()
         nav.logs.set_log_config()
@@ -272,6 +270,14 @@ def signal_handler(signum, _):
     elif signum == signal.SIGTERM:
         _logger.warning('SIGTERM received: Shutting down.')
         sys.exit(0)
+
+
+def get_logfile_path():
+    """Returns the path of snmptrapd's log file.
+
+    This is not a constant, because this module must be importable without a nav.conf.
+    """
+    return os.path.join(NAV_CONFIG["LOG_DIR"], "snmptrapd.log")
 
 
 class SnmptrapdConfig(NAVConfigParser):
