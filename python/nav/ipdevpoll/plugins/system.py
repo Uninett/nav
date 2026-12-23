@@ -21,6 +21,7 @@ from twisted.internet.defer import inlineCallbacks
 
 from nav.models import manage
 from nav.ipdevpoll import Plugin, shadows
+from nav.ipdevpoll.db import run_in_thread
 from nav.mibs.snmpv2_mib import Snmpv2Mib
 
 PATTERNS = [
@@ -32,6 +33,8 @@ PATTERNS = [
     re.compile(r" (?P<version>[0-9]+\.[0-9A-Za-z.]+)"),
     re.compile(r" (?P<version>[A-Z]+\.[0-9]+\.[0-9]+)"),
 ]
+
+SYNTHETIC_CHASSIS_SOURCE = "SNMPv2-MIB"
 
 
 class System(Plugin):
@@ -46,9 +49,9 @@ class System(Plugin):
             version = parse_version(sysdescr)
             self._logger.debug("Parsed version: %s", version)
             if version:
-                self._set_device_version(version)
+                yield self._set_device_version(version)
 
-    def _set_device_version(self, version):
+    async def _set_device_version(self, version):
         netbox = self.containers.factory(None, shadows.Netbox)
         chassis = shadows.NetboxEntity.get_chassis_entities(self.containers)
         if chassis and len(chassis) == 1:
@@ -78,15 +81,33 @@ class System(Plugin):
             device = self.containers.factory(None, shadows.Device)
             if not device.software_version:
                 self._logger.debug("didn't find a pre-existing chassis, making one")
+                # Devices are matched by serial number only, and this one has none.
+                # Reusing its existing row's id stops each run from orphaning a row.
+                device.id = await run_in_thread(self._get_synthetic_chassis_device_id)
                 device.software_version = version
 
                 entity = self.containers.factory(None, shadows.NetboxEntity)
                 entity.netbox = netbox
                 entity.index = 0
-                entity.source = "SNMPv2-MIB"
+                entity.source = SYNTHETIC_CHASSIS_SOURCE
                 entity.physical_class = manage.NetboxEntity.CLASS_CHASSIS
                 entity.device = device
                 entity.software_revision = version
+
+    def _get_synthetic_chassis_device_id(self):
+        """Returns the id of the device row that this netbox's synthetic chassis
+        entity points to, or None if there is no such row.
+        """
+        return (
+            manage.NetboxEntity.objects.filter(
+                netbox_id=self.netbox.id,
+                source=SYNTHETIC_CHASSIS_SOURCE,
+                index=0,
+                device__isnull=False,
+            )
+            .values_list("device_id", flat=True)
+            .first()
+        )
 
 
 def parse_version(sysdescr):
